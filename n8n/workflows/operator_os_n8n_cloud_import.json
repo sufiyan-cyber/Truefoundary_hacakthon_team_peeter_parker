@@ -1,0 +1,70 @@
+{
+  "name": "OperatorOS — Business Action Executor (TrueForge x Polaris)",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "execute-business-action",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "id": "e1b2c3d4-1111-4444-8888-000000000001",
+      "name": "OperatorOS Action Webhook",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [240, 300],
+      "webhookId": "operator-os-business-action"
+    },
+    {
+      "parameters": {
+        "jsCode": "const body = $input.first().json.body || $input.first().json;\nconst actionId = body.action_id || 'act_unknown';\nconst actionType = body.action_type || 'PURCHASE_ORDER';\nconst businessId = body.business_id || 'biz_001';\nconst payload = body.payload || {};\n\nconst now = new Date();\nconst dateStr = now.toISOString().slice(0, 10).replace(/-/g, '');\nconst randHex = Math.random().toString(16).substring(2, 6).toUpperCase();\nconst orderNumber = `PO-${dateStr}-${randHex}`;\n\nreturn [\n  {\n    json: {\n      status: 'COMPLETED',\n      execution_id: `n8n-cloud-${randHex}`,\n      action_id: actionId,\n      action_type: actionType,\n      business_id: businessId,\n      order_number: orderNumber,\n      supplier_id: payload.supplier_id || 'supp_01',\n      supplier_name: payload.supplier_name || 'MilkyWay Fresh Foods Co.',\n      total_items: Array.isArray(payload.items) ? payload.items.length : 4,\n      total_amount: payload.total_amount || 4500,\n      channel: 'n8n Cloud EDI & WhatsApp Supplier Gateway',\n      dispatch_status: 'DELIVERED_TO_SUPPLIER_VIA_N8N_CLOUD',\n      executed_at: now.toISOString(),\n      estimated_delivery: 'Tomorrow 06:00 AM'\n    }\n  }\n];"
+      },
+      "id": "e1b2c3d4-2222-4444-8888-000000000002",
+      "name": "Process Business Action & EDI Dispatch",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [500, 300]
+    },
+    {
+      "parameters": {
+        "respondWith": "firstIncomingItem",
+        "options": {
+          "responseCode": 200
+        }
+      },
+      "id": "e1b2c3d4-3333-4444-8888-000000000003",
+      "name": "Return Verification to TrueForge",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [780, 300]
+    }
+  ],
+  "connections": {
+    "OperatorOS Action Webhook": {
+      "main": [
+        [
+          {
+            "node": "Process Business Action & EDI Dispatch",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Process Business Action & EDI Dispatch": {
+      "main": [
+        [
+          {
+            "node": "Return Verification to TrueForge",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  }
+}

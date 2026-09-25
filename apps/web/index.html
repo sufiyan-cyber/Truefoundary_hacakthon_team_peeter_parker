@@ -1,0 +1,1831 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>OperatorOS — Voice-First AI Business Operator (TrueForge × Polaris)</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+  <script src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+  <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          colors: {
+            brand: {
+              50: '#f0fdf4',
+              100: '#dcfce7',
+              500: '#22c55e',
+              600: '#16a34a',
+              700: '#15803d',
+              900: '#14532d'
+            },
+            trueforge: {
+              accent: '#6366f1',
+              bg: '#0f172a',
+              card: '#1e293b',
+              border: '#334155'
+            }
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap');
+    body { font-family: 'Inter', sans-serif; }
+    pre, code { font-family: 'JetBrains Mono', monospace; }
+
+    /* Voice Orb Pulsing Keyframes */
+    @keyframes orb-pulse-listen {
+      0%, 100% { transform: scale(1); filter: drop-shadow(0 0 25px rgba(239, 68, 68, 0.7)); }
+      50% { transform: scale(1.1); filter: drop-shadow(0 0 45px rgba(244, 63, 94, 0.95)); }
+    }
+    @keyframes orb-pulse-speak {
+      0%, 100% { transform: scale(1.02); filter: drop-shadow(0 0 30px rgba(99, 102, 241, 0.8)); }
+      50% { transform: scale(1.15); filter: drop-shadow(0 0 55px rgba(168, 85, 247, 0.95)); }
+    }
+    @keyframes orb-spin-think {
+      0% { transform: rotate(0deg) scale(1.02); filter: drop-shadow(0 0 30px rgba(234, 179, 8, 0.7)); }
+      50% { transform: rotate(180deg) scale(1.08); filter: drop-shadow(0 0 45px rgba(249, 115, 22, 0.9)); }
+      100% { transform: rotate(360deg) scale(1.02); filter: drop-shadow(0 0 30px rgba(234, 179, 8, 0.7)); }
+    }
+    @keyframes orb-ambient {
+      0%, 100% { transform: scale(1); filter: drop-shadow(0 0 20px rgba(34, 197, 94, 0.4)); }
+      50% { transform: scale(1.04); filter: drop-shadow(0 0 30px rgba(16, 185, 129, 0.6)); }
+    }
+
+    .orb-listening { animation: orb-pulse-listen 1.4s infinite ease-in-out; }
+    .orb-speaking { animation: orb-pulse-speak 1.2s infinite ease-in-out; }
+    .orb-thinking { animation: orb-spin-think 2.5s infinite linear; }
+    .orb-ambient { animation: orb-ambient 3s infinite ease-in-out; }
+
+    .pulse-ring {
+      animation: pulse-ring 1.5s cubic-bezier(0.215, 0.61, 0.355, 1) infinite;
+    }
+    @keyframes pulse-ring {
+      0% { transform: scale(.96); box-shadow: 0 0 0 0 rgba(244, 63, 94, 0.75); }
+      70% { transform: scale(1.03); box-shadow: 0 0 0 12px rgba(244, 63, 94, 0); }
+      100% { transform: scale(.96); box-shadow: 0 0 0 0 rgba(244, 63, 94, 0); }
+    }
+
+    .voice-wave span {
+      display: inline-block;
+      width: 3px;
+      height: 14px;
+      margin: 0 2px;
+      background: currentColor;
+      border-radius: 2px;
+      animation: wave 0.9s infinite ease-in-out;
+    }
+    .voice-wave span:nth-child(2) { animation-delay: 0.15s; }
+    .voice-wave span:nth-child(3) { animation-delay: 0.3s; }
+    .voice-wave span:nth-child(4) { animation-delay: 0.45s; }
+    @keyframes wave {
+      0%, 100% { transform: scaleY(0.35); }
+      50% { transform: scaleY(1.35); }
+    }
+  </style>
+</head>
+<body class="bg-slate-950 text-slate-100 min-h-screen flex flex-col selection:bg-brand-500/30 selection:text-brand-200">
+  <div id="root"></div>
+
+  <script type="text/babel">
+    const { useState, useEffect, useRef } = React;
+
+    // Web Audio Synthesizer for pleasant UI chimes
+    const audioCtxRef = { current: null };
+    function getAudioContext() {
+      if (!audioCtxRef.current) {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (AudioCtx) audioCtxRef.current = new AudioCtx();
+      }
+      if (audioCtxRef.current && audioCtxRef.current.state === 'suspended') {
+        audioCtxRef.current.resume();
+      }
+      return audioCtxRef.current;
+    }
+
+    function playChime(type) {
+      try {
+        const ctx = getAudioContext();
+        if (!ctx) return;
+        const now = ctx.currentTime;
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+
+        if (type === 'listen') {
+          // Soft ascending chime for mic open
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(520, now);
+          osc.frequency.exponentialRampToValueAtTime(880, now + 0.12);
+          gain.gain.setValueAtTime(0.12, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.22);
+          osc.start(now);
+          osc.stop(now + 0.22);
+        } else if (type === 'ack') {
+          // Warm chime for command heard
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(440, now);
+          osc.frequency.exponentialRampToValueAtTime(659, now + 0.15);
+          gain.gain.setValueAtTime(0.14, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.25);
+          osc.start(now);
+          osc.stop(now + 0.25);
+        } else if (type === 'approval') {
+          // Notice chime for approval required
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(660, now);
+          osc.frequency.exponentialRampToValueAtTime(990, now + 0.2);
+          gain.gain.setValueAtTime(0.16, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.35);
+          osc.start(now);
+          osc.stop(now + 0.35);
+        }
+      } catch (e) {
+        console.warn("Audio chime error:", e);
+      }
+    }
+
+    // Instant conversational speech acknowledgment generator (<100ms)
+    function getInstantVocalAck(text) {
+      const lower = text.toLowerCase();
+      if (lower.includes("status") || lower.includes("how much") || lower.includes("sales")) {
+        return "Checking today's store status and live sales for you right away, Rajesh-ji.";
+      }
+      if (lower.includes("close") || lower.includes("closing") || lower.includes("end day")) {
+        return "Closing shop for today. Reconciling your cash drawer and checking inventory.";
+      }
+      if (lower.includes("campaign") || lower.includes("promo") || lower.includes("marketing") || lower.includes("grow") || lower.includes("weekend")) {
+        return "Starting campaign planning for Green Valley Grocers. Checking your customers and inventory.";
+      }
+      if (lower.includes("approve") || lower.includes("yes") || lower.includes("allow") || lower.includes("confirm") || lower.includes("go ahead")) {
+        return "Approved, sir! Dispatching via n8n Cloud now.";
+      }
+      if (lower.includes("deny") || lower.includes("reject") || lower.includes("cancel") || lower.includes("no")) {
+        return "Cancelled, sir. No changes were made.";
+      }
+      if (lower.includes("due") || lower.includes("credit") || lower.includes("remind") || lower.includes("overdue")) {
+        return "Checking overdue customer credit balances and store ledger records.";
+      }
+      return "On it! Working on that right now.";
+    }
+
+    function App() {
+      const [business, setBusiness] = useState(null);
+      const [metrics, setMetrics] = useState(null);
+      const [prompt, setPrompt] = useState("Close my shop for today.");
+      const [events, setEvents] = useState([]);
+      const [isStreaming, setIsStreaming] = useState(false);
+      const [sessionStatus, setSessionStatus] = useState("IDLE"); // IDLE, RUNNING, WAITING_FOR_USER_INPUT, WAITING_APPROVAL, COMPLETED, REJECTED
+      const [pendingApproval, setPendingApproval] = useState(null);
+      const [interactiveQuestion, setInteractiveQuestion] = useState(null);
+      const [activeTaskId, setActiveTaskId] = useState(null);
+      const [isListening, setIsListening] = useState(false);
+      const [voiceStatusText, setVoiceStatusText] = useState("");
+      const [voiceEnabled, setVoiceEnabled] = useState(true);
+      const [isSpeaking, setIsSpeaking] = useState(false);
+      const [currentSpokenLine, setCurrentSpokenLine] = useState("");
+      const [activeAgentStep, setActiveAgentStep] = useState("");
+      const [voiceHistory, setVoiceHistory] = useState([]);
+      const [auditLogs, setAuditLogs] = useState([]);
+      const [activeTab, setActiveTab] = useState("operator"); // "operator", "audit"
+      const [voiceModeOpen, setVoiceModeOpen] = useState(false); // ChatGPT / Claude Fullscreen Voice Mode
+      const [handsFreeMode, setHandsFreeMode] = useState(true); // Continuous duplex turn-taking
+      const [micLevel, setMicLevel] = useState(0);
+
+      const eventEndRef = useRef(null);
+      const recognitionRef = useRef(null);
+      const mediaRecorderRef = useRef(null);
+      const audioChunksRef = useRef([]);
+      const voiceEnabledRef = useRef(true);
+      const sessionStatusRef = useRef("IDLE");
+      const activeTaskIdRef = useRef(null);
+      const handsFreeModeRef = useRef(true);
+      const isSpeakingRef = useRef(false);
+      const isListeningRef = useRef(false);
+      const voiceModeOpenRef = useRef(false);
+      const hasGreetedRef = useRef(false);
+      const hasUserSpokenRef = useRef(false);
+      const recordStartRef = useRef(0);
+
+      useEffect(() => { voiceEnabledRef.current = voiceEnabled; }, [voiceEnabled]);
+      useEffect(() => { sessionStatusRef.current = sessionStatus; }, [sessionStatus]);
+      useEffect(() => { activeTaskIdRef.current = activeTaskId; }, [activeTaskId]);
+      useEffect(() => { handsFreeModeRef.current = handsFreeMode; }, [handsFreeMode]);
+      useEffect(() => { isSpeakingRef.current = isSpeaking; }, [isSpeaking]);
+      useEffect(() => { isListeningRef.current = isListening; }, [isListening]);
+      useEffect(() => { voiceModeOpenRef.current = voiceModeOpen; }, [voiceModeOpen]);
+
+      // ================================================================
+      // BULLETPROOF WEB-AUDIO + PREFETCH SERVER TTS ENGINE
+      // Plays /api/tts MP3 streams through unlocked Web Audio Context
+      // so async SSE/STT callbacks are NEVER blocked by browser autoplay.
+      // ================================================================
+      const speechQueueRef = useRef([]);
+      const isSpeakingInternalRef = useRef(false);
+      const currentSourceRef = useRef(null);
+      const blessedAudioRef = useRef(null);
+      const lastSpokenTextRef = useRef("");
+
+      const unlockAudioEngine = () => {
+        try {
+          const ctx = getAudioContext();
+          if (ctx && ctx.state === "suspended") {
+            ctx.resume();
+          }
+          if (ctx) {
+            const buffer = ctx.createBuffer(1, 1, 22050);
+            const source = ctx.createBufferSource();
+            source.buffer = buffer;
+            source.connect(ctx.destination);
+            source.start(0);
+          }
+          if (!blessedAudioRef.current) {
+            blessedAudioRef.current = new Audio();
+          }
+        } catch (e) {
+          console.warn("[Audio Unlock]", e);
+        }
+      };
+
+      useEffect(() => {
+        fetchSummary();
+        fetchAudit();
+        const handleAnyGesture = () => unlockAudioEngine();
+        window.addEventListener("click", handleAnyGesture, { passive: true });
+        window.addEventListener("keydown", handleAnyGesture, { passive: true });
+        return () => {
+          window.removeEventListener("click", handleAnyGesture);
+          window.removeEventListener("keydown", handleAnyGesture);
+        };
+      }, []);
+
+      useEffect(() => {
+        if (eventEndRef.current) {
+          eventEndRef.current.scrollIntoView({ behavior: 'smooth' });
+        }
+      }, [events]);
+
+      const fetchSummary = async () => {
+        try {
+          const res = await fetch("/api/businesses/biz_001/summary");
+          const data = await res.json();
+          setBusiness(data.business);
+          setMetrics(data.metrics);
+        } catch (e) {
+          console.error("Failed to fetch summary", e);
+        }
+      };
+
+      const fetchAudit = async () => {
+        try {
+          const res = await fetch("/api/audit/biz_001");
+          const data = await res.json();
+          setAuditLogs(data.events || []);
+        } catch (e) {
+          console.error("Failed to fetch audit", e);
+        }
+      };
+
+      // Process the speech queue — plays one pre-fetched audio at a time via Web Audio API
+      const processQueue = async () => {
+        if (isSpeakingInternalRef.current) return;
+        if (speechQueueRef.current.length === 0) {
+          setIsSpeaking(false);
+          isSpeakingRef.current = false;
+          setCurrentSpokenLine("");
+          handlePostSpeechAutoListen();
+          return;
+        }
+
+        const item = speechQueueRef.current.shift();
+        const { text, fetchPromise, onFinish } = item;
+        isSpeakingInternalRef.current = true;
+        setIsSpeaking(true);
+        isSpeakingRef.current = true;
+        setCurrentSpokenLine(text);
+        setVoiceHistory((prev) => {
+          if (prev.length > 0 && prev[prev.length - 1].text === text) return prev;
+          return [...prev.slice(-6), { role: "assistant", text }];
+        });
+
+        const advanceNext = () => {
+          isSpeakingInternalRef.current = false;
+          currentSourceRef.current = null;
+          if (onFinish) onFinish();
+          setTimeout(processQueue, 60);
+        };
+
+        try {
+          const arrayBuffer = await fetchPromise;
+          if (!isSpeakingInternalRef.current) return; // Interrupted by stopSpeaking()
+
+          const ctx = getAudioContext();
+          if (ctx && arrayBuffer && arrayBuffer.byteLength > 100) {
+            if (ctx.state === "suspended") {
+              try { await ctx.resume(); } catch (e) {}
+            }
+            const audioBuffer = await ctx.decodeAudioData(arrayBuffer.slice(0));
+            if (!isSpeakingInternalRef.current) return;
+
+            const source = ctx.createBufferSource();
+            source.buffer = audioBuffer;
+            source.connect(ctx.destination);
+            currentSourceRef.current = source;
+
+            source.onended = () => {
+              advanceNext();
+            };
+            source.start(0);
+            return;
+          }
+        } catch (err) {
+          console.warn("[TTS WebAudio Fallback]", err);
+        }
+
+        // Fallback to HTML5 Audio element if WebAudio decode failed
+        try {
+          const audio = blessedAudioRef.current || new Audio();
+          audio.src = `/api/tts?text=${encodeURIComponent(text)}`;
+          currentSourceRef.current = audio;
+          audio.onended = advanceNext;
+          audio.onerror = advanceNext;
+          await audio.play();
+        } catch (err2) {
+          console.warn("[TTS HTML5 Fallback]", err2);
+          advanceNext();
+        }
+      };
+
+      // Queue text to be spoken with immediate background audio pre-fetching
+      const speakInstant = (text, onFinishCallback = null) => {
+        if (!text || !voiceEnabledRef.current) {
+          if (onFinishCallback) onFinishCallback();
+          return;
+        }
+        const cleanText = text.replace(/[#*`_]/g, '').trim();
+        if (!cleanText) {
+          if (onFinishCallback) onFinishCallback();
+          return;
+        }
+        // Prevent consecutive duplicate sentences
+        if (lastSpokenTextRef.current === cleanText && (isSpeakingInternalRef.current || speechQueueRef.current.length > 0)) {
+          return;
+        }
+        lastSpokenTextRef.current = cleanText;
+
+        // Immediately start downloading MP3 in background so it's ready when its turn arrives
+        const fetchPromise = fetch(`/api/tts?text=${encodeURIComponent(cleanText)}`)
+          .then((r) => (r.ok ? r.arrayBuffer() : null))
+          .catch(() => null);
+
+        speechQueueRef.current.push({ text: cleanText, fetchPromise, onFinish: onFinishCallback });
+        processQueue();
+      };
+
+      // Speak immediately — clears queue, stops current audio, plays this right now
+      const speakImmediate = (text, onFinishCallback = null) => {
+        stopSpeaking();
+        lastSpokenTextRef.current = "";
+        speakInstant(text, onFinishCallback);
+      };
+
+      const enqueueVoiceNarration = (text, forceSpeak = false) => {
+        if (!text || (!voiceEnabledRef.current && !forceSpeak)) return;
+        speakInstant(text);
+      };
+
+      const stopSpeaking = () => {
+        speechQueueRef.current = [];
+        isSpeakingInternalRef.current = false;
+        if (currentSourceRef.current) {
+          try {
+            if (currentSourceRef.current.stop) currentSourceRef.current.stop();
+            if (currentSourceRef.current.pause) currentSourceRef.current.pause();
+          } catch (e) {}
+          currentSourceRef.current = null;
+        }
+        setIsSpeaking(false);
+        isSpeakingRef.current = false;
+        setCurrentSpokenLine("");
+      };
+
+      // Hands-Free Auto-Listen Trigger (Continuous Duplex Mode like ChatGPT Voice Mode)
+      const handlePostSpeechAutoListen = () => {
+        if (!handsFreeModeRef.current) return;
+
+        const shouldAutoListen =
+          voiceModeOpenRef.current ||
+          sessionStatusRef.current === "WAITING_APPROVAL" ||
+          sessionStatusRef.current === "WAITING_FOR_USER_INPUT";
+
+        if (shouldAutoListen) {
+          setTimeout(() => {
+            if (!isListeningRef.current && !isSpeakingInternalRef.current && speechQueueRef.current.length === 0) {
+              startListeningSession();
+            }
+          }, 400);
+        }
+      };
+
+      // Launch Task Stream
+      const handleExecute = async (taskPrompt) => {
+        unlockAudioEngine();
+        const textToRun = (taskPrompt !== undefined ? taskPrompt : prompt).trim();
+        if (!textToRun || isStreaming) return;
+
+        setVoiceHistory((prev) => [...prev.slice(-6), { role: "user", text: textToRun }]);
+
+        const lower = textToRun.toLowerCase();
+
+        // 1. If currently waiting for approval: parse decision
+        if (sessionStatusRef.current === "WAITING_APPROVAL" && activeTaskIdRef.current) {
+          if (lower.includes("approve") || lower.includes("yes") || lower.includes("allow") || lower.includes("go ahead") || lower.includes("confirm") || lower.includes("proceed") || lower.includes("sure") || lower.includes("ok")) {
+            handleApproval("allow");
+            return;
+          }
+          if (lower.includes("reject") || lower.includes("deny") || lower.includes("cancel") || lower.includes("no") || lower.includes("abort") || lower.includes("stop")) {
+            handleApproval("deny");
+            return;
+          }
+        }
+
+        // 2. If currently waiting for interactive question input (e.g. campaign channel/discount):
+        if (sessionStatusRef.current === "WAITING_FOR_USER_INPUT" && activeTaskIdRef.current) {
+          handleInteractiveResponse(textToRun);
+          return;
+        }
+
+        // 3. New Task: Stop any old speech and start streaming SSE immediately
+        // (The first SSE event has pre-warmed voice_text and arrives in <100ms!)
+        stopSpeaking();
+        lastSpokenTextRef.current = "";
+
+        setIsStreaming(true);
+        setSessionStatus("RUNNING");
+        sessionStatusRef.current = "RUNNING";
+        setActiveAgentStep("Dispatching TrueForge Operator Agents...");
+        setPendingApproval(null);
+        setInteractiveQuestion(null);
+        setEvents([]);
+
+        try {
+          const initRes = await fetch("/api/tasks", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ business_id: "biz_001", prompt: textToRun })
+          });
+          const initData = await initRes.json();
+          const taskId = initData.task_id;
+          setActiveTaskId(taskId);
+          activeTaskIdRef.current = taskId;
+
+          const eventSource = new EventSource(`/api/tasks/${taskId}/events?prompt=${encodeURIComponent(textToRun)}`);
+
+          eventSource.onmessage = (e) => {
+            try {
+              const evt = JSON.parse(e.data);
+              setEvents((prev) => [...prev, evt]);
+
+              // Update live visual agent step indicator
+              if (evt.type === "thread.created") {
+                setActiveAgentStep(`TrueForge Subagent: ${evt.title}...`);
+              } else if (evt.type === "sandbox.created") {
+                setActiveAgentStep(`${evt.provider || "Daytona Cloud Sandbox"}: ${evt.mode || "Code Mode"}`);
+              } else if (evt.type === "tool.call") {
+                const stepDesc = evt.agent_step || `Running ${evt.tool_name.replace(/_/g, ' ')}...`;
+                setActiveAgentStep(stepDesc);
+              }
+
+              // Live Spoken Narration from Agent
+              if (evt.voice_text) {
+                enqueueVoiceNarration(evt.voice_text);
+              }
+
+              // Interactive Question Gate
+              if (evt.type === "agent.question_required") {
+                setSessionStatus("WAITING_FOR_USER_INPUT");
+                sessionStatusRef.current = "WAITING_FOR_USER_INPUT";
+                setInteractiveQuestion(evt);
+                setActiveAgentStep("Waiting for your campaign preference...");
+                playChime('approval');
+              }
+
+              // Approval Gate
+              if (evt.type === "tool.approval_required") {
+                setSessionStatus("WAITING_APPROVAL");
+                sessionStatusRef.current = "WAITING_APPROVAL";
+                if (evt.tool_calls && evt.tool_calls.length > 0) {
+                  setPendingApproval(evt.tool_calls[0]);
+                }
+                setActiveAgentStep("Approval checkpoint reached — Say 'Approve' or 'Deny'");
+                playChime('approval');
+              }
+
+              // Turn Completion
+              if (evt.type === "turn.done") {
+                if (evt.state?.status === "waiting_for_input") {
+                  setIsStreaming(false);
+                } else if (evt.state?.status === "done" && !evt.state.required_actions?.length) {
+                  setSessionStatus("COMPLETED");
+                  sessionStatusRef.current = "COMPLETED";
+                  setIsStreaming(false);
+                  setActiveAgentStep("");
+                  fetchSummary();
+                  fetchAudit();
+                  eventSource.close();
+                } else if (evt.state?.required_actions?.length) {
+                  setIsStreaming(false);
+                  eventSource.close();
+                }
+              }
+            } catch (err) {
+              console.error("Error parsing event", err);
+            }
+          };
+
+          eventSource.onerror = () => {
+            setIsStreaming(false);
+            eventSource.close();
+          };
+
+        } catch (e) {
+          console.error("Task initiation failed", e);
+          setIsStreaming(false);
+          setSessionStatus("IDLE");
+          setActiveAgentStep("");
+        }
+      };
+
+      // Continue Task with Interactive Response (Campaign Options)
+      const handleInteractiveResponse = async (choiceText) => {
+        unlockAudioEngine();
+        const taskId = activeTaskIdRef.current || activeTaskId;
+        if (!taskId) return;
+        stopSpeaking();
+        lastSpokenTextRef.current = "";
+        setIsStreaming(true);
+        setSessionStatus("RUNNING");
+        sessionStatusRef.current = "RUNNING";
+        setInteractiveQuestion(null);
+        setActiveAgentStep("TrueForge Sandbox: Simulating campaign ROI...");
+
+        try {
+          const res = await fetch(`/api/tasks/${taskId}/input`, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ input: choiceText })
+          });
+
+          const reader = res.body.getReader();
+          const decoder = new TextDecoder();
+          let buffer = "";
+
+          while (true) {
+            const { done, value } = await reader.read();
+            if (done) break;
+            buffer += decoder.decode(value, { stream: true });
+            const lines = buffer.split("\n\n");
+            buffer = lines.pop();
+
+            for (const line of lines) {
+              if (line.startsWith("data: ")) {
+                try {
+                  const evt = JSON.parse(line.substring(6));
+                  setEvents((prev) => [...prev, evt]);
+                  if (evt.type === "tool.call") {
+                    setActiveAgentStep(evt.agent_step || `Running ${evt.tool_name}...`);
+                  }
+                  if (evt.voice_text) {
+                    enqueueVoiceNarration(evt.voice_text);
+                  }
+                  if (evt.type === "tool.approval_required") {
+                    setSessionStatus("WAITING_APPROVAL");
+                    sessionStatusRef.current = "WAITING_APPROVAL";
+                    if (evt.tool_calls && evt.tool_calls.length > 0) {
+                      setPendingApproval(evt.tool_calls[0]);
+                    }
+                    setActiveAgentStep("Campaign staged — Say 'Approve' or 'Deny'");
+                    playChime('approval');
+                  }
+                  if (evt.type === "turn.done") {
+                    setIsStreaming(false);
+                  }
+                } catch (ex) {
+                  console.error(ex);
+                }
+              }
+            }
+          }
+        } catch (err) {
+          console.error("Interactive input failed", err);
+          setIsStreaming(false);
+        }
+      };
+
+      // Handle Approval / Rejection
+      const handleApproval = async (decision) => {
+        unlockAudioEngine();
+        const taskId = activeTaskIdRef.current || activeTaskId;
+        if (!taskId) return;
+        stopSpeaking();
+        lastSpokenTextRef.current = "";
+        setIsStreaming(true);
+        setSessionStatus("EXECUTING");
+        sessionStatusRef.current = "EXECUTING";
+        setActiveAgentStep(decision === "allow" ? "Dispatching approved action via n8n Cloud..." : "Cancelling action...");
+
+        try {
+          const endpoint = decision === "allow" ? `/api/tasks/${taskId}/approve` : `/api/tasks/${taskId}/reject`;
+          const res = await fetch(endpoint, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ decision, reason: decision === "allow" ? "Approved by store manager." : "Declined by store manager." })
+          });
+
+          const reader = res.body.getReader();
+          const decoder = new TextDecoder();
+          let buffer = "";
+
+          while (true) {
+            const { done, value } = await reader.read();
+            if (done) break;
+            buffer += decoder.decode(value, { stream: true });
+            const lines = buffer.split("\n\n");
+            buffer = lines.pop();
+
+            for (const line of lines) {
+              if (line.startsWith("data: ")) {
+                try {
+                  const evt = JSON.parse(line.substring(6));
+                  setEvents((prev) => [...prev, evt]);
+                  if (evt.type === "tool.call") {
+                    setActiveAgentStep(evt.agent_step || `Running ${evt.tool_name}...`);
+                  }
+                  if (evt.voice_text) {
+                    enqueueVoiceNarration(evt.voice_text);
+                  }
+                  if (evt.type === "turn.done") {
+                    const nextStatus = decision === "allow" ? "COMPLETED" : "REJECTED";
+                    setSessionStatus(nextStatus);
+                    sessionStatusRef.current = nextStatus;
+                    setPendingApproval(null);
+                    setActiveAgentStep("");
+                    fetchSummary();
+                    fetchAudit();
+                  }
+                } catch (ex) {
+                  console.error(ex);
+                }
+              }
+            }
+          }
+        } catch (e) {
+          console.error("Approval resume failed", e);
+        } finally {
+          setIsStreaming(false);
+        }
+      };
+
+      // Start Microphone Listening Session (with Interim Fix + WebAudio Silence Detection)
+      // Start Microphone Listening Session (Dedicated WebAudio Time-Domain RMS VAD + 200ms Chunk Flushing)
+      const startListeningSession = async () => {
+        unlockAudioEngine();
+        if (isListeningRef.current) return;
+
+        setVoiceEnabled(true);
+        voiceEnabledRef.current = true;
+        stopSpeaking();
+        setIsListening(true);
+        isListeningRef.current = true;
+        hasUserSpokenRef.current = false;
+        recordStartRef.current = Date.now();
+        setMicLevel(0);
+        playChime('listen');
+
+        let statusPrompt = "Listening... Speak naturally (e.g. 'Start a campaign', 'Send payment reminders', 'Close my shop')";
+        if (sessionStatusRef.current === "WAITING_APPROVAL") {
+          statusPrompt = "Awaiting decision... Say 'Approve' or 'Deny'";
+        } else if (sessionStatusRef.current === "WAITING_FOR_USER_INPUT") {
+          statusPrompt = "Awaiting response... Say your choice (e.g. 'WhatsApp broadcast with 15% discount')";
+        }
+        setVoiceStatusText(statusPrompt);
+
+        try {
+          // Ensure Windows OS CoreAudio microphone is unmuted & set to 100% gain
+          fetch("/api/voice/ensure-mic", { method: "POST" }).catch(() => {});
+
+          const rawStream = await navigator.mediaDevices.getUserMedia({
+            audio: {
+              echoCancellation: true,
+              noiseSuppression: true,
+              autoGainControl: true
+            }
+          });
+
+          // Route through WebAudio GainNode (2.5x boost) for both VAD and MediaRecorder
+          let recordStream = rawStream;
+          let vadInterval = null;
+          let maxTimer = null;
+          let analyser = null;
+
+          try {
+            const ctx = getAudioContext();
+            if (ctx) {
+              if (ctx.state === "suspended") {
+                try { await ctx.resume(); } catch (e) {}
+              }
+              const micSource = ctx.createMediaStreamSource(rawStream);
+              const gainNode = ctx.createGain();
+              gainNode.gain.value = 2.5;
+              analyser = ctx.createAnalyser();
+              analyser.fftSize = 1024;
+              micSource.connect(gainNode);
+              gainNode.connect(analyser);
+            }
+          } catch (audioGraphErr) {
+            console.warn("Audio boost graph notice:", audioGraphErr);
+          }
+
+          const mediaRecorder = new MediaRecorder(rawStream);
+          mediaRecorderRef.current = mediaRecorder;
+          audioChunksRef.current = [];
+
+          // Time-Domain RMS Voice Activity Detection (VAD)
+          try {
+            if (analyser) {
+              const timeData = new Uint8Array(analyser.fftSize);
+              let speechFrames = 0;
+              let silenceStart = null;
+
+              vadInterval = setInterval(() => {
+                if (mediaRecorder.state === "inactive") {
+                  clearInterval(vadInterval);
+                  return;
+                }
+                // Ignore first 500ms so the listen chime doesn't trigger VAD
+                if (Date.now() - recordStartRef.current < 500) return;
+
+                analyser.getByteTimeDomainData(timeData);
+                let sumSq = 0;
+                for (let i = 0; i < timeData.length; i++) {
+                  const norm = (timeData[i] - 128) / 128.0;
+                  sumSq += norm * norm;
+                }
+                const rms = Math.sqrt(sumSq / timeData.length);
+                const levelPct = Math.min(100, Math.round(rms * 650));
+                setMicLevel(levelPct);
+
+                if (rms > 0.012) {
+                  speechFrames += 1;
+                  if (speechFrames >= 2) {
+                    if (!hasUserSpokenRef.current) {
+                      hasUserSpokenRef.current = true;
+                      setVoiceStatusText("🎙️ Hearing your voice... (Auto-sends when you pause, or tap Send)");
+                    }
+                  }
+                  silenceStart = null;
+                } else if (hasUserSpokenRef.current) {
+                  if (!silenceStart) {
+                    silenceStart = Date.now();
+                  } else if (Date.now() - silenceStart > 1550 && Date.now() - recordStartRef.current > 2000) {
+                    clearInterval(vadInterval);
+                    if (mediaRecorder.state !== "inactive") {
+                      try { mediaRecorder.stop(); } catch (e) {}
+                    }
+                  }
+                }
+              }, 80);
+            }
+          } catch (vadErr) {
+            console.warn("VAD setup notice:", vadErr);
+          }
+
+          mediaRecorder.ondataavailable = (e) => {
+            if (e.data && e.data.size > 0) {
+              audioChunksRef.current.push(e.data);
+            }
+          };
+
+          mediaRecorder.onstop = async () => {
+            if (vadInterval) clearInterval(vadInterval);
+            if (maxTimer) clearTimeout(maxTimer);
+            setMicLevel(0);
+
+            const chunks = audioChunksRef.current.slice();
+            rawStream.getTracks().forEach(t => t.stop());
+
+            if (chunks.length === 0) {
+              setIsListening(false);
+              isListeningRef.current = false;
+              setVoiceStatusText("");
+              return;
+            }
+
+            setVoiceStatusText("Transcribing your voice...");
+            setActiveAgentStep("Voice Agent: Transcribing microphone audio...");
+            const audioBlob = new Blob(chunks, { type: mediaRecorder.mimeType || 'audio/webm' });
+            const reader = new FileReader();
+            reader.onloadend = async () => {
+              const base64String = (reader.result || "").toString().split(',')[1] || "";
+              try {
+                const res = await fetch("/api/voice/transcribe", {
+                  method: "POST",
+                  headers: { "Content-Type": "application/json" },
+                  body: JSON.stringify({
+                    audio_base64: base64String,
+                    mime_type: mediaRecorder.mimeType || 'audio/webm'
+                  })
+                });
+                const data = await res.json();
+                setIsListening(false);
+                isListeningRef.current = false;
+                setVoiceStatusText("");
+                if (data.transcript && data.transcript.trim()) {
+                  const cleanSpoken = data.transcript.trim();
+                  setPrompt(cleanSpoken);
+                  playChime('ack');
+                  handleExecute(cleanSpoken);
+                } else {
+                  setActiveAgentStep("Didn't catch that — tap the Orb and speak your command");
+                }
+              } catch (err) {
+                console.error("Backend STT error:", err);
+                setIsListening(false);
+                isListeningRef.current = false;
+                setVoiceStatusText("");
+                setActiveAgentStep("");
+              }
+            };
+            reader.readAsDataURL(audioBlob);
+          };
+
+          // Flush audio chunks every 200ms so no speech is ever lost when stopping
+          mediaRecorder.start(200);
+
+          // Allow up to 14 seconds of listening before timeout
+          maxTimer = setTimeout(() => {
+            if (mediaRecorder.state !== "inactive") {
+              try { mediaRecorder.stop(); } catch (e) {}
+            }
+          }, 14000);
+
+        } catch (err) {
+          console.error("Microphone permission error:", err);
+          setIsListening(false);
+          isListeningRef.current = false;
+          setVoiceStatusText("Please allow microphone access to talk to OperatorOS.");
+        }
+      };
+
+      const finishAndSendVoice = () => {
+        unlockAudioEngine();
+        if (mediaRecorderRef.current && mediaRecorderRef.current.state !== "inactive") {
+          try { mediaRecorderRef.current.stop(); } catch (e) {}
+        }
+      };
+
+      const cancelVoiceListening = () => {
+        audioChunksRef.current = [];
+        if (mediaRecorderRef.current && mediaRecorderRef.current.state !== "inactive") {
+          try { mediaRecorderRef.current.stop(); } catch (e) {}
+        }
+        setIsListening(false);
+        isListeningRef.current = false;
+        setMicLevel(0);
+        setVoiceStatusText("");
+      };
+
+      const handleVoiceToggle = () => {
+        unlockAudioEngine();
+        if (isListening) {
+          // If auto-listen just turned on and the user hasn't spoken yet, keep listening when they tap the Orb!
+          if (!hasUserSpokenRef.current && Date.now() - recordStartRef.current < 4000) {
+            recordStartRef.current = Date.now();
+            playChime('listen');
+            setVoiceStatusText("🎙️ Microphone Active — Speak your command now!");
+            return;
+          }
+          // Otherwise, user has spoken and is tapping the Orb to finish & send immediately
+          finishAndSendVoice();
+        } else {
+          startListeningSession();
+        }
+      };
+
+      return (
+        <div className="flex flex-col min-h-screen relative">
+          {/* Top Header */}
+          <header className="border-b border-slate-800 bg-slate-900/90 backdrop-blur px-6 py-4 flex items-center justify-between sticky top-0 z-40">
+            <div className="flex items-center space-x-4">
+              <div className="h-10 w-10 rounded-xl bg-gradient-to-tr from-brand-600 via-emerald-600 to-indigo-600 flex items-center justify-center shadow-lg shadow-brand-500/20">
+                <i className="fa-solid fa-cube text-white text-lg"></i>
+              </div>
+              <div>
+                <div className="flex items-center space-x-2">
+                  <h1 className="font-bold text-lg text-white tracking-tight">OperatorOS</h1>
+                  <span className="text-xs bg-indigo-500/20 text-indigo-400 border border-indigo-500/30 px-2 py-0.5 rounded-full font-mono font-medium">TrueForge Harness</span>
+                  <span className="text-xs bg-emerald-500/20 text-emerald-400 border border-emerald-500/30 px-2 py-0.5 rounded-full font-medium">Voice Mode</span>
+                </div>
+                <p className="text-xs text-slate-400">{business ? business.name : "Loading..."} • {business ? business.category : ""}</p>
+              </div>
+            </div>
+
+            {/* Controls & ChatGPT Voice Mode Toggle */}
+            <div className="flex items-center space-x-3 text-xs">
+              {/* ChatGPT Voice Mode Button */}
+              <button
+                onClick={() => {
+                  unlockAudioEngine();
+                  setVoiceModeOpen(true);
+                  voiceModeOpenRef.current = true;
+                  if (!hasGreetedRef.current) {
+                    hasGreetedRef.current = true;
+                    if (!isListening && !isSpeaking) {
+                      speakImmediate("Namaste Rajesh-ji! Operator O S live voice mode is active. How can I help with your store today?");
+                    }
+                  } else if (!isListening && !isSpeaking) {
+                    startListeningSession();
+                  }
+                }}
+                className="flex items-center space-x-2 px-4 py-2 rounded-xl bg-gradient-to-r from-indigo-600 via-purple-600 to-pink-600 hover:from-indigo-500 hover:to-purple-500 text-white font-semibold shadow-lg shadow-purple-500/25 transition">
+                <i className="fa-solid fa-wand-magic-sparkles text-sm animate-pulse"></i>
+                <span>Live Voice Mode (ChatGPT Style)</span>
+              </button>
+
+              <button
+                onClick={() => {
+                  const next = !voiceEnabled;
+                  setVoiceEnabled(next);
+                  if (!next) stopSpeaking();
+                }}
+                className={`flex items-center space-x-2 px-3.5 py-2 rounded-xl border font-medium transition ${
+                  voiceEnabled
+                    ? "bg-emerald-500/15 border-emerald-500/40 text-emerald-300"
+                    : "bg-slate-800 border-slate-700 text-slate-400"
+                }`}>
+                <i className={`fa-solid ${voiceEnabled ? "fa-volume-high" : "fa-volume-xmark"}`}></i>
+                <span>Voice: {voiceEnabled ? "ON" : "MUTED"}</span>
+              </button>
+
+              <div className="hidden lg:flex items-center space-x-2 bg-slate-800/80 border border-slate-700/80 px-3 py-1.5 rounded-lg">
+                <span className="h-2 w-2 rounded-full bg-emerald-400 animate-pulse"></span>
+                <span className="text-slate-300 font-medium">TrueForge</span>
+              </div>
+              <div className="hidden lg:flex items-center space-x-2 bg-slate-800/80 border border-slate-700/80 px-3 py-1.5 rounded-lg">
+                <i className="fa-solid fa-brain text-purple-400"></i>
+                <span className="text-slate-300 font-medium">Cognee</span>
+              </div>
+              <div className="hidden lg:flex items-center space-x-2 bg-slate-800/80 border border-slate-700/80 px-3 py-1.5 rounded-lg">
+                <i className="fa-solid fa-diagram-project text-amber-400"></i>
+                <span className="text-slate-300 font-medium">n8n Cloud</span>
+              </div>
+            </div>
+          </header>
+
+          {/* Real-time Voice Speaking / Listening Banner */}
+          {(isListening || isSpeaking || voiceStatusText) && (
+            <div className={`px-6 py-2.5 border-b flex items-center justify-between text-xs transition ${
+              isListening
+                ? "bg-rose-950/70 border-rose-800/80 text-rose-200"
+                : "bg-indigo-950/70 border-indigo-800/80 text-indigo-200"
+            }`}>
+              <div className="flex items-center space-x-3">
+                <div className="voice-wave text-emerald-400">
+                  <span></span><span></span><span></span><span></span>
+                </div>
+                <span className="font-semibold uppercase tracking-wider text-[10px] px-2 py-0.5 rounded bg-white/10">
+                  {isListening ? `🎙️ Mic Active (${micLevel}%)` : "🔊 Operator Speaking"}
+                </span>
+                <span className="text-slate-200 font-medium truncate max-w-2xl">
+                  {isListening ? voiceStatusText : currentSpokenLine}
+                </span>
+              </div>
+              <div className="flex items-center space-x-2">
+                {isListening && (
+                  <button
+                    onClick={finishAndSendVoice}
+                    className="text-[11px] bg-emerald-600 hover:bg-emerald-500 text-white px-3 py-1 rounded-lg font-bold shadow">
+                    <i className="fa-solid fa-paper-plane mr-1"></i>Done Speaking • Send Now
+                  </button>
+                )}
+                {isSpeaking && (
+                  <button
+                    onClick={stopSpeaking}
+                    className="text-[11px] bg-slate-800 hover:bg-slate-700 text-slate-300 px-2.5 py-1 rounded-lg border border-slate-700">
+                    Stop Audio
+                  </button>
+                )}
+                <button
+                  onClick={() => setVoiceModeOpen(true)}
+                  className="text-[11px] bg-indigo-600 hover:bg-indigo-500 text-white px-2.5 py-1 rounded-lg font-medium">
+                  Open Voice HUD
+                </button>
+              </div>
+            </div>
+          )}
+
+          {/* Quick Business KPI Metrics */}
+          <div className="bg-slate-900/60 border-b border-slate-800/80 px-6 py-3.5 grid grid-cols-2 sm:grid-cols-4 gap-4">
+            <div className="bg-slate-800/40 border border-slate-800 p-3 rounded-xl flex items-center justify-between">
+              <div>
+                <p className="text-xs text-slate-400 font-medium">Today's Gross Sales</p>
+                <p className="text-lg font-bold text-white mt-0.5">₹{metrics ? metrics.total_sales_today.toLocaleString() : "9,850"}</p>
+                <p className="text-[10px] text-slate-500 mt-0.5">Cash: ₹4,850 • UPI: ₹3,500 • Card: ₹1,500</p>
+              </div>
+              <div className="h-9 w-9 rounded-lg bg-emerald-500/10 text-emerald-400 flex items-center justify-center">
+                <i className="fa-solid fa-chart-line text-sm"></i>
+              </div>
+            </div>
+
+            <div className="bg-slate-800/40 border border-slate-800 p-3 rounded-xl flex items-center justify-between">
+              <div>
+                <p className="text-xs text-slate-400 font-medium">Cash in Drawer</p>
+                <p className="text-lg font-bold text-emerald-400 mt-0.5">₹{business ? business.current_cash_in_drawer.toLocaleString() : "14,850"}</p>
+                <p className="text-[10px] text-slate-500 mt-0.5">Float Target: ₹5,000 | Deposit: ₹9,850</p>
+              </div>
+              <div className="h-9 w-9 rounded-lg bg-emerald-500/10 text-emerald-400 flex items-center justify-center">
+                <i className="fa-solid fa-vault text-sm"></i>
+              </div>
+            </div>
+
+            <div className="bg-slate-800/40 border border-slate-800 p-3 rounded-xl flex items-center justify-between">
+              <div>
+                <p className="text-xs text-slate-400 font-medium">Low Stock Alerts</p>
+                <p className="text-lg font-bold text-amber-400 mt-0.5">{metrics ? metrics.low_stock_items_count : "4"} Items Depleted</p>
+                <p className="text-[10px] text-slate-500 mt-0.5">Milk, Eggs, Bread, Yogurt</p>
+              </div>
+              <div className="h-9 w-9 rounded-lg bg-amber-500/10 text-amber-400 flex items-center justify-center">
+                <i className="fa-solid fa-triangle-exclamation text-sm"></i>
+              </div>
+            </div>
+
+            <div className="bg-slate-800/40 border border-slate-800 p-3 rounded-xl flex items-center justify-between">
+              <div>
+                <p className="text-xs text-slate-400 font-medium">Overdue Customer Dues</p>
+                <p className="text-lg font-bold text-rose-400 mt-0.5">₹{metrics ? metrics.total_overdue_dues.toLocaleString() : "4,250"}</p>
+                <p className="text-[10px] text-slate-500 mt-0.5">{metrics ? metrics.overdue_customers_count : "2"} accounts &gt; 7 days</p>
+              </div>
+              <div className="h-9 w-9 rounded-lg bg-rose-500/10 text-rose-400 flex items-center justify-center">
+                <i className="fa-solid fa-receipt text-sm"></i>
+              </div>
+            </div>
+          </div>
+
+          {/* Navigation Bar / Tabs */}
+          <div className="bg-slate-900 border-b border-slate-800 px-6 py-2 flex space-x-6 text-sm">
+            <button
+              onClick={() => setActiveTab("operator")}
+              className={`pb-1 border-b-2 font-medium transition ${activeTab === "operator" ? "border-brand-500 text-brand-400" : "border-transparent text-slate-400 hover:text-slate-200"}`}>
+              <i className="fa-solid fa-terminal mr-2"></i>Operator Console
+            </button>
+            <button
+              onClick={() => setActiveTab("audit")}
+              className={`pb-1 border-b-2 font-medium transition ${activeTab === "audit" ? "border-brand-500 text-brand-400" : "border-transparent text-slate-400 hover:text-slate-200"}`}>
+              <i className="fa-solid fa-list-check mr-2"></i>Audit Log & Ledger
+            </button>
+          </div>
+
+          {/* Main Layout */}
+          {activeTab === "operator" ? (
+            <main className="flex-1 px-6 py-6 grid grid-cols-1 lg:grid-cols-12 gap-6 max-w-7xl mx-auto w-full">
+              {/* Left Column: Command Bar & TrueForge Activity Stream (7 cols) */}
+              <div className="lg:col-span-7 flex flex-col space-y-4">
+                {/* Voice-First Command Bar */}
+                <div className="bg-slate-900 border border-slate-800 rounded-2xl p-4 shadow-xl">
+                  <div className="flex items-center space-x-3">
+                    <button
+                      onClick={isListening ? finishAndSendVoice : handleVoiceToggle}
+                      title="Click & Speak to OperatorOS"
+                      className={`h-12 px-4 rounded-xl flex items-center space-x-2.5 font-semibold text-xs transition shadow-lg ${
+                        isListening
+                          ? "bg-rose-600 hover:bg-emerald-600 text-white pulse-ring"
+                          : "bg-gradient-to-r from-indigo-600 to-purple-600 hover:from-indigo-500 hover:to-purple-500 text-white"
+                      }`}>
+                      <i className={`fa-solid ${isListening ? "fa-paper-plane text-base" : "fa-microphone text-base"}`}></i>
+                      <span>{isListening ? "Send Voice Now" : "Tap to Speak"}</span>
+                    </button>
+
+                    <div className="flex-1 relative">
+                      <input
+                        type="text"
+                        value={prompt}
+                        onChange={(e) => setPrompt(e.target.value)}
+                        onKeyDown={(e) => e.key === "Enter" && handleExecute()}
+                        placeholder="Speak or type a command (e.g. 'Close my shop', 'Run a campaign', 'Send payment reminders')..."
+                        className="w-full bg-slate-950 border border-slate-800 rounded-xl px-4 py-3.5 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-brand-500 focus:ring-1 focus:ring-brand-500 transition"
+                      />
+                    </div>
+
+                    <button
+                      onClick={() => handleExecute()}
+                      disabled={isStreaming}
+                      className="h-12 px-5 rounded-xl bg-gradient-to-r from-brand-600 to-emerald-600 hover:from-brand-500 hover:to-emerald-500 font-medium text-sm text-white flex items-center space-x-2 shadow-lg shadow-brand-600/20 transition disabled:opacity-50">
+                      {isStreaming ? (
+                        <>
+                          <i className="fa-solid fa-circle-notch fa-spin"></i>
+                          <span>Running...</span>
+                        </>
+                      ) : (
+                        <>
+                          <span>Execute</span>
+                          <i className="fa-solid fa-arrow-right text-xs"></i>
+                        </>
+                      )}
+                    </button>
+                  </div>
+
+                  {/* Quick Action Chips */}
+                  <div className="flex flex-wrap items-center gap-2 mt-3 pt-3 border-t border-slate-800/80 text-xs">
+                    <span className="text-slate-500 font-medium">Quick Prompts:</span>
+                    <button
+                      onClick={() => { setPrompt("Close my shop for today."); handleExecute("Close my shop for today."); }}
+                      className="bg-slate-800 hover:bg-slate-700 text-slate-300 px-3 py-1 rounded-lg border border-slate-700/60 transition">
+                      🌙 Close my shop for today
+                    </button>
+                    <button
+                      onClick={() => { setPrompt("Run a weekend campaign for my shop."); handleExecute("Run a weekend campaign for my shop."); }}
+                      className="bg-purple-950/40 hover:bg-purple-900/50 text-purple-300 border border-purple-800/60 px-3 py-1 rounded-lg transition font-medium">
+                      🚀 Run a campaign for my shop
+                    </button>
+                    <button
+                      onClick={() => { setPrompt("Send payment reminders for overdue customer dues."); handleExecute("Send payment reminders for overdue customer dues."); }}
+                      className="bg-amber-950/40 hover:bg-amber-900/50 text-amber-300 border border-amber-800/60 px-3 py-1 rounded-lg transition font-medium">
+                      💳 Send payment reminders
+                    </button>
+                    <button
+                      onClick={() => { setPrompt("What were my sales today?"); handleExecute("What were my sales today?"); }}
+                      className="bg-slate-800 hover:bg-slate-700 text-slate-300 px-3 py-1 rounded-lg border border-slate-700/60 transition">
+                      📊 What were my sales today?
+                    </button>
+                  </div>
+                </div>
+
+                {/* TrueForge Activity Feed */}
+                <div className="bg-slate-900 border border-slate-800 rounded-2xl flex-1 flex flex-col overflow-hidden shadow-xl min-h-[500px]">
+                  <div className="border-b border-slate-800 px-5 py-3 flex items-center justify-between bg-slate-900/80">
+                    <div className="flex items-center space-x-2.5">
+                      <i className="fa-solid fa-network-wired text-indigo-400 text-sm"></i>
+                      <h2 className="font-semibold text-sm text-slate-200">TrueForge Agent Turn Stream</h2>
+                    </div>
+                    <div className="flex items-center space-x-2">
+                      <span className={`text-[11px] px-2.5 py-0.5 rounded-full font-mono font-medium border ${
+                        sessionStatus === "RUNNING" ? "bg-amber-500/10 text-amber-400 border-amber-500/30 animate-pulse" :
+                        sessionStatus === "WAITING_FOR_USER_INPUT" ? "bg-indigo-500/10 text-indigo-400 border-indigo-500/30 animate-pulse" :
+                        sessionStatus === "WAITING_APPROVAL" ? "bg-rose-500/10 text-rose-400 border-rose-500/30 animate-pulse" :
+                        sessionStatus === "COMPLETED" ? "bg-emerald-500/10 text-emerald-400 border-emerald-500/30" :
+                        "bg-slate-800 text-slate-400 border-slate-700"
+                      }`}>
+                        {sessionStatus}
+                      </span>
+                    </div>
+                  </div>
+
+                  <div className="p-5 flex-1 overflow-y-auto space-y-3.5 max-h-[600px]">
+                    {events.length === 0 ? (
+                      <div className="h-full flex flex-col items-center justify-center text-center p-8 text-slate-500">
+                        <div className="h-16 w-16 rounded-2xl bg-gradient-to-tr from-indigo-900/40 to-purple-900/40 border border-indigo-700/50 flex items-center justify-center text-indigo-400 mb-3 shadow-lg">
+                          <i className="fa-solid fa-microphone-lines text-3xl"></i>
+                        </div>
+                        <p className="text-sm font-semibold text-slate-200">Real-Time Voice Assistant Ready</p>
+                        <p className="text-xs text-slate-400 mt-1 max-w-sm">
+                          Speak naturally: <em>"Hi what's the status"</em>, <em>"Close my shop for today"</em>, <em>"Send payment reminders"</em>, or <em>"Run a campaign for my shop"</em>.
+                        </p>
+                      </div>
+                    ) : (
+                      events.map((evt, idx) => {
+                        if (evt.type === "turn.created") {
+                          return (
+                            <div key={idx} className="bg-slate-950/80 border border-slate-800 p-3 rounded-xl text-xs flex items-center justify-between">
+                              <span className="text-slate-400 font-mono">Turn Initialized • {evt.turn_id}</span>
+                              <span className="text-emerald-400 font-mono">intent: {evt.intent || "running"}</span>
+                            </div>
+                          );
+                        }
+
+                        if (evt.type === "mcp.initialize") {
+                          return (
+                            <div key={idx} className="bg-indigo-950/25 border border-indigo-800/50 p-2.5 rounded-xl text-[11px] flex items-center justify-between font-mono">
+                              <span className="text-indigo-300 flex items-center space-x-2">
+                                <i className="fa-solid fa-plug-circle-check text-emerald-400"></i>
+                                <span>TrueForge MCP Gateway Initialized</span>
+                              </span>
+                              <span className="text-slate-400">business-ops • cognee-memory • n8n-cloud</span>
+                            </div>
+                          );
+                        }
+
+                        if (evt.type === "sandbox.created") {
+                          return (
+                            <div key={idx} className="bg-emerald-950/25 border border-emerald-800/50 p-2.5 rounded-xl text-[11px] flex items-center justify-between font-mono">
+                              <span className="text-emerald-300 flex items-center space-x-2">
+                                <i className="fa-solid fa-microchip text-emerald-400"></i>
+                                <span>{evt.provider || "Daytona Cloud Sandbox"} • {evt.mode || "Code Mode"}</span>
+                              </span>
+                              <span className="text-slate-400">{evt.sandbox_id}</span>
+                            </div>
+                          );
+                        }
+
+                        if (evt.type === "thread.created") {
+                          return (
+                            <div key={idx} className="bg-purple-950/30 border border-purple-700/50 p-2.5 rounded-xl text-[11px] flex items-center justify-between font-mono">
+                              <span className="text-purple-300 flex items-center space-x-2">
+                                <i className="fa-solid fa-code-branch text-purple-400"></i>
+                                <span>Spawned Subagent Thread: <strong>{evt.title}</strong></span>
+                              </span>
+                              <span className="text-amber-400 animate-pulse">running</span>
+                            </div>
+                          );
+                        }
+
+                        if (evt.type === "thread.done") {
+                          return (
+                            <div key={idx} className="bg-slate-900/90 border border-purple-800/40 p-2.5 rounded-xl text-[11px] flex items-center justify-between font-mono">
+                              <span className="text-emerald-300 flex items-center space-x-2">
+                                <i className="fa-solid fa-circle-check text-emerald-400"></i>
+                                <span>Subagent Done ({evt.title}): {evt.summary}</span>
+                              </span>
+                              <span className="text-emerald-400">completed</span>
+                            </div>
+                          );
+                        }
+
+                        if (evt.type === "model.message.delta") {
+                          return (
+                            <div key={idx} className="bg-slate-800/40 border border-slate-800 p-3.5 rounded-xl text-xs text-slate-200 leading-relaxed whitespace-pre-wrap">
+                              <div className="flex items-center justify-between mb-1.5">
+                                <div className="flex items-center space-x-2 text-indigo-400 text-[10px] font-semibold uppercase tracking-wider">
+                                  <i className="fa-solid fa-message"></i>
+                                  <span>Operator Spoken Narration</span>
+                                </div>
+                                {evt.voice_text && (
+                                  <button
+                                    onClick={() => enqueueVoiceNarration(evt.voice_text, true)}
+                                    className="text-[10px] text-slate-400 hover:text-white flex items-center space-x-1">
+                                    <i className="fa-solid fa-volume-high"></i>
+                                    <span>Replay</span>
+                                  </button>
+                                )}
+                              </div>
+                              {evt.content}
+                            </div>
+                          );
+                        }
+
+                        if (evt.type === "agent.question_required") {
+                          return (
+                            <div key={idx} className="bg-indigo-950/40 border-2 border-indigo-500/60 p-4 rounded-xl text-xs space-y-3">
+                              <div className="flex items-center space-x-2 text-indigo-400 font-bold text-sm">
+                                <i className="fa-solid fa-circle-question"></i>
+                                <span>{evt.question}</span>
+                              </div>
+                              <p className="text-slate-300 text-xs">OperatorOS is asking you questions based on your store profile and inventory surplus:</p>
+
+                              <div className="space-y-2">
+                                <span className="text-[10px] uppercase font-bold text-slate-400 tracking-wider">1. Select Target Channel</span>
+                                <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                                  {evt.channel_options?.map((opt) => (
+                                    <button
+                                      key={opt.id}
+                                      onClick={() => handleInteractiveResponse(`${opt.label} with 15% discount`)}
+                                      className="p-2.5 rounded-lg bg-slate-900 hover:bg-indigo-900/50 border border-slate-700 hover:border-indigo-500 text-left transition">
+                                      <p className="font-semibold text-white text-xs">{opt.label}</p>
+                                      <p className="text-[10px] text-emerald-400 mt-0.5">{opt.badge}</p>
+                                    </button>
+                                  ))}
+                                </div>
+                              </div>
+
+                              <div className="space-y-2 pt-2 border-t border-slate-800">
+                                <span className="text-[10px] uppercase font-bold text-slate-400 tracking-wider">2. Or Speak Your Choice Directly</span>
+                                <button
+                                  onClick={startListeningSession}
+                                  className="w-full py-2 bg-gradient-to-r from-indigo-600 to-purple-600 hover:from-indigo-500 hover:to-purple-500 text-white rounded-lg font-semibold flex items-center justify-center space-x-2 shadow-lg">
+                                  <i className="fa-solid fa-microphone"></i>
+                                  <span>Tap to Speak Your Answer (e.g. "Run WhatsApp with 15% discount")</span>
+                                </button>
+                              </div>
+                            </div>
+                          );
+                        }
+
+                        if (evt.type === "tool.call") {
+                          return (
+                            <div key={idx} className="bg-indigo-950/30 border border-indigo-900/50 p-3 rounded-xl text-xs space-y-1">
+                              <div className="flex items-center justify-between">
+                                <span className="font-mono text-indigo-400 font-medium flex items-center space-x-2">
+                                  <i className="fa-solid fa-wrench text-[10px]"></i>
+                                  <span>tool: {evt.tool_name}</span>
+                                </span>
+                                <span className="text-[10px] text-slate-500 font-mono">{evt.id}</span>
+                              </div>
+                              {evt.arguments && (
+                                <pre className="bg-slate-950/70 p-2 rounded text-[11px] text-slate-300 overflow-x-auto border border-slate-800/50">
+                                  {JSON.stringify(evt.arguments, null, 2)}
+                                </pre>
+                              )}
+                            </div>
+                          );
+                        }
+
+                        if (evt.type === "tool.response") {
+                          const isSandbox = evt.content?.sandbox_executed;
+                          return (
+                            <div key={idx} className="bg-slate-950/70 border border-slate-800/90 p-3 rounded-xl text-xs space-y-1.5">
+                              <div className="flex items-center justify-between text-[11px] text-slate-400">
+                                <span className="font-mono text-emerald-400 flex items-center space-x-1.5">
+                                  <i className="fa-solid fa-check text-[10px]"></i>
+                                  <span>response: {evt.tool_call_id}</span>
+                                </span>
+                                {isSandbox && <span className="bg-indigo-500/20 text-indigo-300 px-2 py-0.5 rounded text-[10px]">TrueForge Sandbox ({evt.content.execution_time_ms}ms)</span>}
+                              </div>
+                              {isSandbox ? (
+                                <div className="space-y-1">
+                                  <div className="text-[10px] text-slate-400 font-mono">Sandbox Python Calculation Output:</div>
+                                  <pre className="bg-slate-900 p-2.5 rounded text-[11px] text-emerald-400 font-mono overflow-x-auto border border-slate-800">
+                                    {evt.content.stdout}
+                                  </pre>
+                                </div>
+                              ) : (
+                                <pre className="bg-slate-900/60 p-2.5 rounded text-[11px] text-slate-300 font-mono overflow-x-auto border border-slate-800/50 max-h-36">
+                                  {JSON.stringify(evt.content, null, 2)}
+                                </pre>
+                              )}
+                            </div>
+                          );
+                        }
+
+                        if (evt.type === "tool.approval_required") {
+                          return (
+                            <div key={idx} className="bg-rose-950/40 border-2 border-rose-500 p-3.5 rounded-xl text-xs space-y-2 animate-pulse">
+                              <div className="flex items-center justify-between text-rose-400 font-semibold">
+                                <span className="flex items-center space-x-2">
+                                  <i className="fa-solid fa-hand text-sm"></i>
+                                  <span>TrueForge Human Approval Boundary</span>
+                                </span>
+                                <span className="text-[10px] font-mono bg-rose-500/20 px-2 py-0.5 rounded text-rose-300">Approval Required</span>
+                              </div>
+                              <p className="text-slate-200 text-xs font-medium">
+                                Spoken Out Loud: <em>"{evt.voice_text}"</em>
+                              </p>
+                              <p className="text-slate-400 text-[11px]">
+                                Say <strong>"Approve"</strong> or <strong>"Deny"</strong> into your mic, or use the card on the right!
+                              </p>
+                            </div>
+                          );
+                        }
+
+                        return null;
+                      })
+                    )}
+                    <div ref={eventEndRef} />
+                  </div>
+                </div>
+              </div>
+
+              {/* Right Column: Approval Checkpoint & Actions (5 cols) */}
+              <div className="lg:col-span-5 flex flex-col space-y-4">
+                {/* 1. Approval Checkpoint Card */}
+                {sessionStatus === "WAITING_APPROVAL" && pendingApproval ? (
+                  <div className="bg-gradient-to-b from-rose-950/40 to-slate-900 border-2 border-rose-500 rounded-2xl p-5 shadow-2xl relative overflow-hidden">
+                    <div className="absolute top-0 right-0 bg-rose-500 text-white font-bold text-[10px] px-3 py-1 rounded-bl-xl tracking-wider uppercase">
+                      Action Gated
+                    </div>
+
+                    <div className="flex items-center space-x-3 mb-4">
+                      <div className="h-10 w-10 rounded-xl bg-rose-500/20 text-rose-400 flex items-center justify-center border border-rose-500/40">
+                        <i className="fa-solid fa-shield-halved text-lg"></i>
+                      </div>
+                      <div>
+                        <h3 className="font-bold text-white text-base leading-snug">{pendingApproval.action_title}</h3>
+                        <p className="text-xs text-rose-400 font-mono">Spoken Approval Request Active</p>
+                      </div>
+                    </div>
+
+                    <div className="space-y-3 text-xs bg-slate-950/80 p-3.5 rounded-xl border border-slate-800 mb-5">
+                      <div>
+                        <span className="text-slate-500 block text-[10px] uppercase font-bold tracking-wider">Operational Rationale</span>
+                        <p className="text-slate-200 mt-0.5">{pendingApproval.rationale}</p>
+                      </div>
+
+                      <div className="grid grid-cols-2 gap-2 pt-2 border-t border-slate-800">
+                        <div>
+                          <span className="text-slate-500 block text-[10px] uppercase font-bold">Estimated Cost / Value</span>
+                          <span className="text-emerald-400 font-bold text-sm">₹{pendingApproval.estimated_cost?.toLocaleString()}</span>
+                        </div>
+                        <div>
+                          <span className="text-slate-500 block text-[10px] uppercase font-bold">Execution Channel</span>
+                          <span className="text-amber-400 font-bold text-xs">n8n Cloud Automation</span>
+                        </div>
+                      </div>
+
+                      <div className="pt-2 border-t border-slate-800">
+                        <span className="text-slate-500 block text-[10px] uppercase font-bold tracking-wider">External Mutation Effect</span>
+                        <p className="text-amber-300 font-mono text-[11px] mt-0.5">{pendingApproval.external_effect}</p>
+                      </div>
+                    </div>
+
+                    {/* Approve / Deny Buttons + Hands-Free Voice Cue */}
+                    <div className="grid grid-cols-2 gap-3 mb-3">
+                      <button
+                        onClick={() => handleApproval("deny")}
+                        className="py-3 px-4 rounded-xl bg-slate-800 hover:bg-slate-700 text-rose-400 font-medium text-xs border border-rose-900/50 flex items-center justify-center space-x-2 transition">
+                        <i className="fa-solid fa-xmark"></i>
+                        <span>Deny / Cancel</span>
+                      </button>
+                      <button
+                        onClick={() => handleApproval("allow")}
+                        className="py-3 px-4 rounded-xl bg-gradient-to-r from-emerald-600 to-brand-600 hover:from-emerald-500 hover:to-brand-500 text-white font-bold text-xs shadow-lg shadow-emerald-600/30 flex items-center justify-center space-x-2 transition">
+                        <i className="fa-solid fa-check"></i>
+                        <span>Approve & Execute</span>
+                      </button>
+                    </div>
+
+                    <button
+                      onClick={handleVoiceToggle}
+                      className="w-full py-2.5 px-3 rounded-xl bg-rose-950/60 hover:bg-rose-900/60 border border-rose-600/60 text-rose-200 text-xs font-semibold flex items-center justify-center space-x-2 transition animate-pulse">
+                      <i className="fa-solid fa-microphone"></i>
+                      <span>{isListening ? "Listening... Say 'Approve' or 'Deny' Now!" : "Or Speak: Say 'Approve' or 'Deny'"}</span>
+                    </button>
+                  </div>
+                ) : null}
+
+                {/* 2. Verified Outcome Card */}
+                {sessionStatus === "COMPLETED" && (
+                  <div className="bg-gradient-to-b from-emerald-950/30 to-slate-900 border border-emerald-500/40 rounded-2xl p-5 shadow-2xl space-y-4">
+                    <div className="flex items-center justify-between">
+                      <div className="flex items-center space-x-3">
+                        <div className="h-10 w-10 rounded-xl bg-emerald-500/20 text-emerald-400 flex items-center justify-center border border-emerald-500/30">
+                          <i className="fa-solid fa-circle-check text-lg"></i>
+                        </div>
+                        <div>
+                          <h3 className="font-bold text-white text-sm">Action Executed & Verified</h3>
+                          <p className="text-xs text-emerald-400 font-mono">Status: VERIFIED (n8n Cloud + DB Readback)</p>
+                        </div>
+                      </div>
+                      <button
+                        onClick={() => {
+                          const lastMsg = events.filter(e => e.voice_text).pop();
+                          if (lastMsg) enqueueVoiceNarration(lastMsg.voice_text, true);
+                        }}
+                        title="Replay Spoken Summary"
+                        className="h-8 px-3 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 flex items-center space-x-1.5 text-xs">
+                        <i className="fa-solid fa-volume-high text-emerald-400"></i>
+                        <span>Replay</span>
+                      </button>
+                    </div>
+
+                    <div className="bg-slate-950/80 p-3.5 rounded-xl border border-slate-800 text-xs space-y-2">
+                      <div className="flex justify-between items-center pb-2 border-b border-slate-800">
+                        <span className="text-slate-400 font-medium">Safe Deposit Recommended:</span>
+                        <span className="text-emerald-400 font-bold">₹9,850.00</span>
+                      </div>
+                      <div className="flex justify-between items-center pb-2 border-b border-slate-800">
+                        <span className="text-slate-400 font-medium">Morning Float Retained:</span>
+                        <span className="text-white font-mono">₹5,000.00</span>
+                      </div>
+                      <div className="flex justify-between items-center pb-2 border-b border-slate-800">
+                        <span className="text-slate-400 font-medium">Orders / Campaign Status:</span>
+                        <span className="text-indigo-400 font-mono font-medium">Dispatched via n8n Cloud</span>
+                      </div>
+                    </div>
+                  </div>
+                )}
+
+                {/* 3. Shop Health & Capabilities Checklist */}
+                <div className="bg-slate-900 border border-slate-800 rounded-2xl p-5 shadow-xl flex-1 flex flex-col justify-between">
+                  <div>
+                    <h3 className="font-semibold text-sm text-slate-200 mb-3 flex items-center space-x-2">
+                      <i className="fa-solid fa-clipboard-check text-brand-500"></i>
+                      <span>Store Operations Checklist</span>
+                    </h3>
+                    <div className="space-y-2.5 text-xs">
+                      <div className="flex items-center justify-between p-2 rounded-lg bg-slate-950/60 border border-slate-800">
+                        <span className="text-slate-300">Live Sales & Cash Reconciled</span>
+                        <span className="text-emerald-400 font-medium"><i className="fa-solid fa-check mr-1"></i>Zero Variance</span>
+                      </div>
+                      <div className="flex items-center justify-between p-2 rounded-lg bg-slate-950/60 border border-slate-800">
+                        <span className="text-slate-300">MilkyWay Supplier Order</span>
+                        <span className="text-amber-400 font-medium">Cutoff 20:00 (Today)</span>
+                      </div>
+                      <div className="flex items-center justify-between p-2 rounded-lg bg-slate-950/60 border border-slate-800">
+                        <span className="text-slate-300">Customer Dues (Priya & Vikram)</span>
+                        <span className="text-indigo-400 font-medium">₹4,250 Overdue</span>
+                      </div>
+                      <div className="flex items-center justify-between p-2 rounded-lg bg-slate-950/60 border border-slate-800">
+                        <span className="text-slate-300">Weekend Campaign Engine</span>
+                        <span className="text-purple-400 font-medium">142 WhatsApp Shoppers</span>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div className="pt-4 mt-4 border-t border-slate-800/80 text-[11px] text-slate-500 flex items-center justify-between">
+                    <span>TrueForge × Polaris Hackathon</span>
+                    <span className="font-mono">Instant Voice Conversational AI</span>
+                  </div>
+                </div>
+              </div>
+            </main>
+          ) : (
+            /* Audit Log Tab */
+            <div className="flex-1 p-6 max-w-7xl mx-auto w-full">
+              <div className="bg-slate-900 border border-slate-800 rounded-2xl p-5 shadow-xl">
+                <div className="flex items-center justify-between mb-4">
+                  <h2 className="font-bold text-white text-base flex items-center space-x-2">
+                    <i className="fa-solid fa-fingerprint text-indigo-400"></i>
+                    <span>Persistent Audit Trail & Immutable Ledger</span>
+                  </h2>
+                  <button onClick={fetchAudit} className="text-xs bg-slate-800 hover:bg-slate-700 text-slate-300 px-3 py-1.5 rounded-lg border border-slate-700 transition">
+                    <i className="fa-solid fa-arrows-rotate mr-1.5"></i>Refresh
+                  </button>
+                </div>
+
+                <div className="overflow-x-auto">
+                  <table className="w-full text-left text-xs">
+                    <thead className="bg-slate-950/60 text-slate-400 uppercase text-[10px] tracking-wider font-semibold border-b border-slate-800">
+                      <tr>
+                        <th className="py-2.5 px-3">Time</th>
+                        <th className="py-2.5 px-3">Source</th>
+                        <th className="py-2.5 px-3">Event Type</th>
+                        <th className="py-2.5 px-3">Summary</th>
+                        <th className="py-2.5 px-3">Details</th>
+                      </tr>
+                    </thead>
+                    <tbody className="divide-y divide-slate-800/60 font-mono text-slate-300">
+                      {auditLogs.map((log) => (
+                        <tr key={log.id} className="hover:bg-slate-800/30">
+                          <td className="py-2.5 px-3 text-slate-500 text-[11px]">{new Date(log.timestamp).toLocaleTimeString()}</td>
+                          <td className="py-2.5 px-3">
+                            <span className="bg-slate-800 text-indigo-400 px-2 py-0.5 rounded text-[10px]">{log.source}</span>
+                          </td>
+                          <td className="py-2.5 px-3 text-amber-400">{log.event_type}</td>
+                          <td className="py-2.5 px-3 font-sans text-slate-200">{log.summary}</td>
+                          <td className="py-2.5 px-3 text-[10px] text-slate-400 max-w-xs truncate">{JSON.stringify(log.details)}</td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+          )}
+
+          {/* ========================================================================= */}
+          {/* CHATGPT / CLAUDE DUPLEX LIVE VOICE MODE OVERLAY / HUD */}
+          {/* ========================================================================= */}
+          {voiceModeOpen && (
+            <div className="fixed inset-0 z-50 bg-slate-950/95 backdrop-blur-xl flex flex-col justify-between p-6 sm:p-10 transition-all duration-300 overflow-y-auto">
+              {/* Voice HUD Header */}
+              <div className="flex items-center justify-between">
+                <div className="flex items-center space-x-3">
+                  <div className="h-8 w-8 rounded-lg bg-indigo-500/20 text-indigo-400 flex items-center justify-center border border-indigo-500/30">
+                    <i className="fa-solid fa-microphone-lines text-sm"></i>
+                  </div>
+                  <div>
+                    <h2 className="text-white font-bold text-sm">OperatorOS Live Voice Mode</h2>
+                    <p className="text-xs text-slate-400">Continuous Hands-Free Turn Taking (ChatGPT Style • Neural Indian English Voice)</p>
+                  </div>
+                </div>
+
+                <div className="flex items-center space-x-3">
+                  {/* Hands-free mode toggle */}
+                  <button
+                    onClick={() => setHandsFreeMode(!handsFreeMode)}
+                    className={`text-xs px-3 py-1.5 rounded-xl border flex items-center space-x-2 font-medium transition ${
+                      handsFreeMode ? "bg-emerald-500/20 border-emerald-500/40 text-emerald-300" : "bg-slate-800 border-slate-700 text-slate-400"
+                    }`}>
+                    <i className="fa-solid fa-arrows-spin"></i>
+                    <span>Hands-Free Auto-Listen: {handsFreeMode ? "ON" : "OFF"}</span>
+                  </button>
+
+                  <button
+                    onClick={() => {
+                      setVoiceModeOpen(false);
+                      voiceModeOpenRef.current = false;
+                      stopSpeaking();
+                    }}
+                    className="h-9 w-9 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 flex items-center justify-center transition border border-slate-700">
+                    <i className="fa-solid fa-xmark text-sm"></i>
+                  </button>
+                </div>
+              </div>
+
+              {/* Central Voice Orb & Reactive Wave Visualizer */}
+              <div className="flex flex-col items-center justify-center my-auto space-y-5 text-center max-w-2xl mx-auto w-full py-4">
+                {/* Animated 3D-Styled Voice Orb */}
+                <div className="relative flex items-center justify-center my-2">
+                  {/* Outer Rings */}
+                  <div className={`absolute h-60 w-60 rounded-full border border-indigo-500/20 ${isListening ? "orb-listening" : isSpeaking ? "orb-speaking" : "orb-ambient"}`}></div>
+                  <div className={`absolute h-44 w-44 rounded-full border border-purple-500/30 ${isListening ? "orb-listening" : isSpeaking ? "orb-speaking" : ""}`}></div>
+
+                  {/* Main Glowing Sphere */}
+                  <div
+                    onClick={handleVoiceToggle}
+                    className={`cursor-pointer h-32 w-32 rounded-full flex items-center justify-center shadow-2xl transition-all duration-300 ${
+                      isListening
+                        ? "bg-gradient-to-tr from-rose-600 via-pink-600 to-amber-500 orb-listening shadow-rose-500/50"
+                        : isSpeaking
+                        ? "bg-gradient-to-tr from-indigo-600 via-purple-600 to-pink-500 orb-speaking shadow-indigo-500/50"
+                        : sessionStatus === "RUNNING"
+                        ? "bg-gradient-to-tr from-amber-500 via-orange-600 to-yellow-400 orb-thinking shadow-amber-500/50"
+                        : sessionStatus === "WAITING_APPROVAL"
+                        ? "bg-gradient-to-tr from-rose-600 via-orange-600 to-red-500 orb-listening shadow-rose-500/50"
+                        : "bg-gradient-to-tr from-emerald-600 via-teal-600 to-indigo-600 orb-ambient shadow-emerald-500/50"
+                    }`}>
+                    <i className={`text-white text-3xl ${
+                      isListening
+                        ? "fa-solid fa-microphone-lines"
+                        : isSpeaking
+                        ? "fa-solid fa-volume-high"
+                        : sessionStatus === "RUNNING"
+                        ? "fa-solid fa-spinner fa-spin"
+                        : sessionStatus === "WAITING_APPROVAL"
+                        ? "fa-solid fa-hand"
+                        : "fa-solid fa-microphone"
+                    }`}></i>
+                  </div>
+                </div>
+
+                {/* Status Indicator & Live Mic Volume Meter */}
+                <div className="space-y-2.5 flex flex-col items-center w-full">
+                  <span className={`text-xs uppercase font-bold tracking-widest px-3.5 py-1 rounded-full border ${
+                    isListening ? "bg-rose-500/20 text-rose-300 border-rose-500/40 animate-pulse" :
+                    isSpeaking ? "bg-indigo-500/20 text-indigo-300 border-indigo-500/40" :
+                    sessionStatus === "WAITING_APPROVAL" ? "bg-amber-500/20 text-amber-300 border-amber-500/40" :
+                    sessionStatus === "WAITING_FOR_USER_INPUT" ? "bg-purple-500/20 text-purple-300 border-purple-500/40" :
+                    "bg-slate-800 text-slate-400 border-slate-700"
+                  }`}>
+                    {isListening ? `🎙️ Listening... Speak naturally (Mic Level: ${micLevel}%)` :
+                     isSpeaking ? "🔊 OperatorOS Speaking Out Loud" :
+                     sessionStatus === "WAITING_APPROVAL" ? "✋ Awaiting Your Voice Decision: Say 'Approve' or 'Deny'" :
+                     sessionStatus === "WAITING_FOR_USER_INPUT" ? "💬 Awaiting Your Answer: Speak or tap option below" :
+                     "Tap Orb to Speak"}
+                  </span>
+
+                  {/* Live Microphone Level Bar + Manual Send Button */}
+                  {isListening && (
+                    <div className="flex flex-col items-center space-y-2 w-full max-w-sm">
+                      <div className="w-full h-2 bg-slate-800 rounded-full overflow-hidden border border-slate-700">
+                        <div
+                          className="h-full bg-gradient-to-r from-emerald-400 via-amber-400 to-rose-500 transition-all duration-75"
+                          style={{ width: `${Math.max(6, micLevel)}%` }}
+                        />
+                      </div>
+                      <button
+                        onClick={finishAndSendVoice}
+                        className="px-5 py-2 rounded-xl bg-gradient-to-r from-emerald-600 to-brand-600 hover:from-emerald-500 hover:to-brand-500 text-white text-xs font-bold shadow-lg shadow-emerald-600/30 flex items-center space-x-2 transition">
+                        <i className="fa-solid fa-paper-plane"></i>
+                        <span>Done Speaking • Send Now</span>
+                      </button>
+                    </div>
+                  )}
+
+                  {/* Live Background Agent Dispatch Indicator */}
+                  {activeAgentStep && (
+                    <div className="inline-flex items-center space-x-2 px-3.5 py-1 rounded-full bg-indigo-950/80 border border-indigo-500/40 text-indigo-300 text-xs font-mono">
+                      <i className="fa-solid fa-bolt text-amber-400 animate-bounce"></i>
+                      <span>{activeAgentStep}</span>
+                    </div>
+                  )}
+                </div>
+
+                {/* Real-time Subtitles / Live Transcript */}
+                <div className="min-h-[68px] flex items-center justify-center px-4 w-full">
+                  {isListening ? (
+                    <p className="text-rose-200 text-lg font-medium italic animate-pulse">
+                      "{voiceStatusText.replace('Listening... ', '')}"
+                    </p>
+                  ) : currentSpokenLine ? (
+                    <p className="text-white text-lg font-medium leading-relaxed bg-slate-900/70 border border-indigo-500/30 px-5 py-3 rounded-2xl shadow-lg">
+                      "{currentSpokenLine}"
+                    </p>
+                  ) : voiceHistory.length > 0 ? (
+                    <p className="text-slate-300 text-base font-medium leading-relaxed">
+                      "{voiceHistory[voiceHistory.length - 1].text}"
+                    </p>
+                  ) : (
+                    <p className="text-slate-400 text-sm">
+                      Speak into your mic or click a voice command below to start talking!
+                    </p>
+                  )}
+                </div>
+
+                {/* One-Tap Voice Command Starters inside HUD */}
+                <div className="flex flex-wrap items-center justify-center gap-2 pt-1">
+                  <button
+                    onClick={() => { setPrompt("Hi, what's the status of my shop today?"); handleExecute("Hi, what's the status of my shop today?"); }}
+                    className="px-3 py-1.5 rounded-xl bg-slate-900 hover:bg-indigo-950 border border-slate-700 hover:border-indigo-500 text-slate-200 text-xs transition">
+                    👋 "Hi, what's the status?"
+                  </button>
+                  <button
+                    onClick={() => { setPrompt("Close my shop for today."); handleExecute("Close my shop for today."); }}
+                    className="px-3 py-1.5 rounded-xl bg-slate-900 hover:bg-emerald-950 border border-slate-700 hover:border-emerald-500 text-slate-200 text-xs transition">
+                    🌙 "Close my shop for today"
+                  </button>
+                  <button
+                    onClick={() => { setPrompt("Run a weekend campaign for my shop."); handleExecute("Run a weekend campaign for my shop."); }}
+                    className="px-3 py-1.5 rounded-xl bg-slate-900 hover:bg-purple-950 border border-slate-700 hover:border-purple-500 text-slate-200 text-xs transition">
+                    🚀 "Run a campaign for my shop"
+                  </button>
+                  <button
+                    onClick={() => { setPrompt("Send payment reminders for overdue customer dues."); handleExecute("Send payment reminders for overdue customer dues."); }}
+                    className="px-3 py-1.5 rounded-xl bg-slate-900 hover:bg-amber-950 border border-slate-700 hover:border-amber-500 text-slate-200 text-xs transition">
+                    💳 "Check overdue customer dues"
+                  </button>
+                </div>
+
+                {/* Inline Action Approval Inside Voice HUD */}
+                {sessionStatus === "WAITING_APPROVAL" && pendingApproval && (
+                  <div className="bg-slate-900/90 border-2 border-rose-500/80 rounded-2xl p-4 text-left w-full shadow-2xl space-y-3">
+                    <div className="flex items-center justify-between text-rose-400 font-bold text-sm">
+                      <span className="flex items-center space-x-2">
+                        <i className="fa-solid fa-shield-halved"></i>
+                        <span>Approval Checkpoint: {pendingApproval.action_title}</span>
+                      </span>
+                      <span className="text-xs bg-rose-500/20 px-2 py-0.5 rounded text-white">Gated</span>
+                    </div>
+                    <p className="text-xs text-slate-300">{pendingApproval.rationale}</p>
+                    <div className="flex space-x-3">
+                      <button
+                        onClick={() => handleApproval("deny")}
+                        className="flex-1 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-rose-300 font-bold text-xs border border-rose-800">
+                        Deny / Cancel (or say "Deny")
+                      </button>
+                      <button
+                        onClick={() => handleApproval("allow")}
+                        className="flex-1 py-2.5 rounded-xl bg-gradient-to-r from-emerald-600 to-brand-600 hover:from-emerald-500 text-white font-bold text-xs shadow-lg shadow-emerald-600/30">
+                        Approve (or say "Approve")
+                      </button>
+                    </div>
+                  </div>
+                )}
+
+                {/* Inline Interactive Question Chips Inside Voice HUD */}
+                {sessionStatus === "WAITING_FOR_USER_INPUT" && interactiveQuestion && (
+                  <div className="bg-slate-900/90 border border-purple-500/50 rounded-2xl p-4 text-left w-full shadow-2xl space-y-3">
+                    <p className="font-bold text-sm text-purple-300 flex items-center space-x-2">
+                      <i className="fa-solid fa-comments"></i>
+                      <span>{interactiveQuestion.question}</span>
+                    </p>
+                    <div className="grid grid-cols-1 sm:grid-cols-3 gap-2 text-xs">
+                      {interactiveQuestion.channel_options?.map((opt) => (
+                        <button
+                          key={opt.id}
+                          onClick={() => handleInteractiveResponse(`${opt.label} with 15% discount`)}
+                          className="p-2.5 rounded-xl bg-slate-950 hover:bg-purple-900/40 border border-slate-700 hover:border-purple-500 text-left transition">
+                          <span className="font-semibold text-white block">{opt.label}</span>
+                          <span className="text-[10px] text-emerald-400">{opt.badge}</span>
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+                )}
+              </div>
+
+              {/* Bottom Quick Controls & Input Bar in Voice HUD */}
+              <div className="flex flex-col gap-3 pt-4 border-t border-slate-800/80 max-w-2xl mx-auto w-full text-xs">
+                <div className="flex items-center space-x-2 w-full">
+                  <input
+                    type="text"
+                    value={prompt}
+                    onChange={(e) => setPrompt(e.target.value)}
+                    onKeyDown={(e) => e.key === "Enter" && handleExecute()}
+                    placeholder="Speak into your mic or type here to talk to OperatorOS..."
+                    className="flex-1 bg-slate-900 border border-slate-700 rounded-xl px-4 py-2.5 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-indigo-500"
+                  />
+                  <button
+                    onClick={() => handleExecute()}
+                    className="px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-semibold">
+                    Send
+                  </button>
+                  {isSpeaking && (
+                    <button
+                      onClick={stopSpeaking}
+                      className="px-3 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700">
+                      <i className="fa-solid fa-pause mr-1"></i>Interrupt
+                    </button>
+                  )}
+                  <button
+                    onClick={handleVoiceToggle}
+                    className={`px-4 py-2.5 rounded-xl font-semibold text-white ${isListening ? "bg-rose-600 animate-pulse" : "bg-indigo-600 hover:bg-indigo-500"}`}>
+                    <i className="fa-solid fa-microphone mr-1.5"></i>{isListening ? "Stop Mic" : "Speak"}
+                  </button>
+                </div>
+              </div>
+            </div>
+          )}
+        </div>
+      );
+    }
+
+    ReactDOM.createRoot(document.getElementById('root')).render(<App />);
+  </script>
+</body>
+</html>
