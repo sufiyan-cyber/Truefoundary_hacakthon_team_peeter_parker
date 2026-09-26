@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en" class="dark">
+<html lang="en">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -11,93 +11,294 @@
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
   <script>
     tailwind.config = {
-      darkMode: 'class',
       theme: {
         extend: {
           colors: {
-            brand: {
-              50: '#f0fdf4',
-              100: '#dcfce7',
-              500: '#22c55e',
-              600: '#16a34a',
-              700: '#15803d',
-              900: '#14532d'
-            },
-            trueforge: {
-              accent: '#6366f1',
-              bg: '#0f172a',
-              card: '#1e293b',
-              border: '#334155'
-            }
+            background: '#FAFAF8',
+            foreground: '#1A1A1A',
+            muted: '#F5F3F0',
+            'muted-foreground': '#6B6B6B',
+            accent: '#B8860B',
+            'accent-secondary': '#D4A84B',
+            'accent-foreground': '#FFFFFF',
+            border: '#E8E4DF',
+            'border-hover': '#D5CFC7',
+            card: '#FFFFFF',
+            ring: '#B8860B'
+          },
+          fontFamily: {
+            display: ['"Playfair Display"', 'Georgia', 'serif'],
+            sans: ['"Source Sans 3"', 'system-ui', 'sans-serif'],
+            mono: ['"IBM Plex Mono"', 'monospace']
+          },
+          boxShadow: {
+            sm: '0 1px 2px rgba(26, 26, 26, 0.04)',
+            md: '0 4px 12px rgba(26, 26, 26, 0.06)',
+            lg: '0 8px 24px rgba(26, 26, 26, 0.08)',
+            accent: '0 4px 14px rgba(184, 134, 11, 0.22)'
           }
         }
       }
     }
   </script>
   <style>
-    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap');
-    body { font-family: 'Inter', sans-serif; }
-    pre, code { font-family: 'JetBrains Mono', monospace; }
+    @import url('https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:ital,wght@0,400;0,500;0,600;1,400&family=Playfair+Display:ital,wght@0,400;0,500;0,600;0,700;1,400;1,600&family=Source+Sans+3:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap');
 
-    /* Voice Orb Pulsing Keyframes */
-    @keyframes orb-pulse-listen {
-      0%, 100% { transform: scale(1); filter: drop-shadow(0 0 25px rgba(239, 68, 68, 0.7)); }
-      50% { transform: scale(1.1); filter: drop-shadow(0 0 45px rgba(244, 63, 94, 0.95)); }
-    }
-    @keyframes orb-pulse-speak {
-      0%, 100% { transform: scale(1.02); filter: drop-shadow(0 0 30px rgba(99, 102, 241, 0.8)); }
-      50% { transform: scale(1.15); filter: drop-shadow(0 0 55px rgba(168, 85, 247, 0.95)); }
-    }
-    @keyframes orb-spin-think {
-      0% { transform: rotate(0deg) scale(1.02); filter: drop-shadow(0 0 30px rgba(234, 179, 8, 0.7)); }
-      50% { transform: rotate(180deg) scale(1.08); filter: drop-shadow(0 0 45px rgba(249, 115, 22, 0.9)); }
-      100% { transform: rotate(360deg) scale(1.02); filter: drop-shadow(0 0 30px rgba(234, 179, 8, 0.7)); }
-    }
-    @keyframes orb-ambient {
-      0%, 100% { transform: scale(1); filter: drop-shadow(0 0 20px rgba(34, 197, 94, 0.4)); }
-      50% { transform: scale(1.04); filter: drop-shadow(0 0 30px rgba(16, 185, 129, 0.6)); }
+    :root {
+      --background: #FAFAF8;
+      --foreground: #1A1A1A;
+      --muted: #F5F3F0;
+      --muted-foreground: #6B6B6B;
+      --accent: #B8860B;
+      --accent-secondary: #D4A84B;
+      --accent-foreground: #FFFFFF;
+      --accent-muted: rgba(184, 134, 11, 0.06);
+      --border: #E8E4DF;
+      --border-hover: #D5CFC7;
+      --card: #FFFFFF;
+      --ring: #B8860B;
     }
 
-    .orb-listening { animation: orb-pulse-listen 1.4s infinite ease-in-out; }
-    .orb-speaking { animation: orb-pulse-speak 1.2s infinite ease-in-out; }
-    .orb-thinking { animation: orb-spin-think 2.5s infinite linear; }
-    .orb-ambient { animation: orb-ambient 3s infinite ease-in-out; }
-
-    .pulse-ring {
-      animation: pulse-ring 1.5s cubic-bezier(0.215, 0.61, 0.355, 1) infinite;
+    ::selection {
+      background-color: rgba(184, 134, 11, 0.18);
+      color: #1A1A1A;
     }
-    @keyframes pulse-ring {
-      0% { transform: scale(.96); box-shadow: 0 0 0 0 rgba(244, 63, 94, 0.75); }
-      70% { transform: scale(1.03); box-shadow: 0 0 0 12px rgba(244, 63, 94, 0); }
-      100% { transform: scale(.96); box-shadow: 0 0 0 0 rgba(244, 63, 94, 0); }
+
+    body {
+      font-family: "Source Sans 3", system-ui, sans-serif;
+      background-color: var(--background);
+      color: var(--foreground);
+      font-size: 1rem;
+      line-height: 1.6;
+      letter-spacing: 0.01em;
+      overflow-x: hidden;
+    }
+
+    h1, h2, h3, h4, .font-display {
+      font-family: "Playfair Display", Georgia, serif;
+    }
+
+    pre, code, .font-mono {
+      font-family: "IBM Plex Mono", monospace;
+    }
+
+    .small-caps {
+      font-family: "IBM Plex Mono", monospace;
+      font-size: 0.7rem;
+      font-weight: 500;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+    }
+
+    .paper-texture {
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='paper'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.82' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23paper)' opacity='0.025'/%3E%3C/svg%3E");
+    }
+
+    .ambient-gold-glow {
+      background: radial-gradient(
+        circle at 50% 25%,
+        rgba(184, 134, 11, 0.06) 0%,
+        rgba(212, 168, 75, 0.02) 45%,
+        transparent 75%
+      );
     }
 
     .voice-wave span {
       display: inline-block;
-      width: 3px;
+      width: 2.5px;
       height: 14px;
-      margin: 0 2px;
-      background: currentColor;
-      border-radius: 2px;
-      animation: wave 0.9s infinite ease-in-out;
+      margin: 0 1.5px;
+      background: var(--accent);
+      border-radius: 1px;
+      animation: serif-wave 0.9s infinite ease-in-out;
     }
     .voice-wave span:nth-child(2) { animation-delay: 0.15s; }
     .voice-wave span:nth-child(3) { animation-delay: 0.3s; }
     .voice-wave span:nth-child(4) { animation-delay: 0.45s; }
-    @keyframes wave {
-      0%, 100% { transform: scaleY(0.35); }
-      50% { transform: scaleY(1.35); }
+    @keyframes serif-wave {
+      0%, 100% { transform: scaleY(0.35); opacity: 0.55; }
+      50% { transform: scaleY(1.25); opacity: 1; }
+    }
+
+    .serif-focus:focus-visible {
+      outline: none !important;
+      box-shadow: 0 0 0 2px var(--background), 0 0 0 4px var(--ring) !important;
+    }
+
+    /* Custom subtle scrollbar for execution panel */
+    .custom-scroll::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    .custom-scroll::-webkit-scrollbar-track {
+      background: #F5F3F0;
+    }
+    .custom-scroll::-webkit-scrollbar-thumb {
+      background: #D5CFC7;
+      border-radius: 3px;
+    }
+    .custom-scroll::-webkit-scrollbar-thumb:hover {
+      background: #B8860B;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+      }
     }
   </style>
 </head>
-<body class="bg-slate-950 text-slate-100 min-h-screen flex flex-col selection:bg-brand-500/30 selection:text-brand-200">
+<body class="min-h-screen flex flex-col paper-texture">
   <div id="root"></div>
 
   <script type="text/babel">
     const { useState, useEffect, useRef } = React;
 
-    // Web Audio Synthesizer for pleasant UI chimes
+    // =========================================================================
+    // REUSABLE SERIF DESIGN SYSTEM PRIMITIVES
+    // =========================================================================
+
+    function SectionLabel({ children, className = "mb-4" }) {
+      return (
+        <div className={`flex items-center gap-3 ${className}`}>
+          <span className="h-px flex-1 bg-[#E8E4DF]" aria-hidden="true" />
+          <span className="small-caps text-[#B8860B] shrink-0">
+            {children}
+          </span>
+          <span className="h-px flex-1 bg-[#E8E4DF]" aria-hidden="true" />
+        </div>
+      );
+    }
+
+    function SerifButton({
+      variant = "primary",
+      size = "md",
+      active = false,
+      disabled = false,
+      onClick,
+      children,
+      className = "",
+      title = "",
+      type = "button"
+    }) {
+      const sizeClasses = {
+        xs: "min-h-[34px] px-3 py-1 text-xs",
+        sm: "min-h-[40px] px-3.5 py-1.5 text-xs",
+        md: "min-h-[44px] px-5 py-2 text-sm",
+        lg: "min-h-[48px] px-6 py-2.5 text-base"
+      };
+
+      const variantClasses = {
+        primary:
+          "bg-[#B8860B] text-white font-semibold tracking-[0.02em] rounded-md shadow-sm hover:bg-[#D4A84B] hover:shadow-accent hover:-translate-y-0.5 active:translate-y-0",
+        dark:
+          "bg-[#1A1A1A] text-white font-semibold tracking-[0.02em] rounded-md shadow-sm hover:bg-[#333333] hover:-translate-y-0.5 active:translate-y-0",
+        secondary: active
+          ? "bg-[#F5F3F0] border border-[#B8860B] text-[#B8860B] font-semibold rounded-md shadow-sm"
+          : "bg-transparent border border-[#1A1A1A] text-[#1A1A1A] font-medium rounded-md hover:bg-[#F5F3F0] hover:border-[#B8860B] hover:text-[#B8860B]",
+        outline: active
+          ? "bg-[rgba(184,134,11,0.1)] border border-[#B8860B] text-[#B8860B] font-semibold rounded-md"
+          : "bg-white border border-[#E8E4DF] text-[#1A1A1A] font-medium rounded-md shadow-sm hover:bg-[#F5F3F0]/70 hover:border-[#B8860B] hover:text-[#B8860B]",
+        ghost:
+          "bg-transparent text-[#6B6B6B] hover:text-[#1A1A1A] hover:underline decoration-[#B8860B] underline-offset-4 px-2"
+      };
+
+      return (
+        <button
+          type={type}
+          onClick={onClick}
+          disabled={disabled}
+          title={title}
+          className={`serif-focus touch-manipulation inline-flex items-center justify-center transition-all duration-200 ease-out select-none ${
+            sizeClasses[size] || sizeClasses.md
+          } ${variantClasses[variant] || variantClasses.primary} ${
+            disabled ? "opacity-50 cursor-not-allowed pointer-events-none" : "cursor-pointer"
+          } ${className}`}>
+          {children}
+        </button>
+      );
+    }
+
+    function SerifCard({
+      accentTop = false,
+      featured = false,
+      elevated = false,
+      label = null,
+      title = null,
+      subtitle = null,
+      headerRight = null,
+      className = "",
+      bodyClassName = "p-5 sm:p-6",
+      children
+    }) {
+      const surfaceClass = featured
+        ? "bg-[rgba(184,134,11,0.06)] border-2 border-[#B8860B] shadow-md"
+        : accentTop
+        ? `bg-white border border-[#E8E4DF] border-t-2 border-t-[#B8860B] ${elevated ? "shadow-md" : "shadow-sm"}`
+        : `bg-white border border-[#E8E4DF] ${elevated ? "shadow-md" : "shadow-sm"}`;
+
+      return (
+        <section className={`rounded-lg flex flex-col ${surfaceClass} ${className}`}>
+          {(label || title || headerRight) && (
+            <header className="px-5 sm:px-6 py-4 border-b border-[#E8E4DF] flex flex-wrap items-center justify-between gap-3 bg-[#FAFAF8]/60">
+              <div className="min-w-0">
+                {label && (
+                  <span className="small-caps text-[#B8860B] block mb-0.5">
+                    {label}
+                  </span>
+                )}
+                {title && (
+                  <h2 className="font-display text-lg sm:text-xl font-semibold text-[#1A1A1A] leading-snug truncate">
+                    {title}
+                  </h2>
+                )}
+                {subtitle && (
+                  <p className="text-xs text-[#6B6B6B] mt-0.5">{subtitle}</p>
+                )}
+              </div>
+              {headerRight && <div className="shrink-0 flex items-center gap-2">{headerRight}</div>}
+            </header>
+          )}
+          <div className={`flex-1 ${bodyClassName}`}>
+            {children}
+          </div>
+        </section>
+      );
+    }
+
+    function GoldPullQuote({ quote, attribution = "OperatorOS Spoken Response", onReplay = null, compact = false }) {
+      return (
+        <blockquote className={`relative bg-[#FAFAF8] border border-[#E8E4DF] border-l-4 border-l-[#B8860B] rounded-r-lg ${compact ? "p-4" : "p-5"} shadow-sm`}>
+          <div className="space-y-2">
+            <div className="flex items-center justify-between gap-2">
+              <span className="small-caps text-[#B8860B] flex items-center gap-1.5">
+                <i className="fa-solid fa-volume-high text-[11px]"></i>
+                <span>{attribution}</span>
+              </span>
+              {onReplay && (
+                <button
+                  onClick={onReplay}
+                  className="serif-focus text-xs font-mono text-[#6B6B6B] hover:text-[#B8860B] flex items-center gap-1 px-2 py-0.5 rounded border border-[#E8E4DF] bg-white">
+                  <i className="fa-solid fa-rotate-right text-[10px]"></i>
+                  <span>Replay</span>
+                </button>
+              )}
+            </div>
+            <p className={`font-display italic ${compact ? "text-base" : "text-lg"} text-[#1A1A1A] leading-relaxed`}>
+              &ldquo;{quote}&rdquo;
+            </p>
+          </div>
+        </blockquote>
+      );
+    }
+
+    // =========================================================================
+    // WEB AUDIO SYNTHESIZER & SPEECH HELPERS (UNCHANGED LOGIC)
+    // =========================================================================
     const audioCtxRef = { current: null };
+
     function getAudioContext() {
       if (!audioCtxRef.current) {
         const AudioCtx = window.AudioContext || window.webkitAudioContext;
@@ -120,7 +321,6 @@
         gain.connect(ctx.destination);
 
         if (type === 'listen') {
-          // Soft ascending chime for mic open
           osc.type = 'sine';
           osc.frequency.setValueAtTime(520, now);
           osc.frequency.exponentialRampToValueAtTime(880, now + 0.12);
@@ -129,7 +329,6 @@
           osc.start(now);
           osc.stop(now + 0.22);
         } else if (type === 'ack') {
-          // Warm chime for command heard
           osc.type = 'triangle';
           osc.frequency.setValueAtTime(440, now);
           osc.frequency.exponentialRampToValueAtTime(659, now + 0.15);
@@ -138,7 +337,6 @@
           osc.start(now);
           osc.stop(now + 0.25);
         } else if (type === 'approval') {
-          // Notice chime for approval required
           osc.type = 'sine';
           osc.frequency.setValueAtTime(660, now);
           osc.frequency.exponentialRampToValueAtTime(990, now + 0.2);
@@ -152,7 +350,6 @@
       }
     }
 
-    // Instant conversational speech acknowledgment generator (<100ms)
     function getInstantVocalAck(text) {
       const lower = text.toLowerCase();
       if (lower.includes("status") || lower.includes("how much") || lower.includes("sales")) {
@@ -176,13 +373,16 @@
       return "On it! Working on that right now.";
     }
 
+    // =========================================================================
+    // MAIN OPERATOR_OS APPLICATION (100% ORIGINAL LOGIC, UNIFIED SIDE-BY-SIDE UI)
+    // =========================================================================
     function App() {
       const [business, setBusiness] = useState(null);
       const [metrics, setMetrics] = useState(null);
       const [prompt, setPrompt] = useState("Close my shop for today.");
       const [events, setEvents] = useState([]);
       const [isStreaming, setIsStreaming] = useState(false);
-      const [sessionStatus, setSessionStatus] = useState("IDLE"); // IDLE, RUNNING, WAITING_FOR_USER_INPUT, WAITING_APPROVAL, COMPLETED, REJECTED
+      const [sessionStatus, setSessionStatus] = useState("IDLE");
       const [pendingApproval, setPendingApproval] = useState(null);
       const [interactiveQuestion, setInteractiveQuestion] = useState(null);
       const [activeTaskId, setActiveTaskId] = useState(null);
@@ -194,10 +394,25 @@
       const [activeAgentStep, setActiveAgentStep] = useState("");
       const [voiceHistory, setVoiceHistory] = useState([]);
       const [auditLogs, setAuditLogs] = useState([]);
-      const [activeTab, setActiveTab] = useState("operator"); // "operator", "audit"
-      const [voiceModeOpen, setVoiceModeOpen] = useState(false); // ChatGPT / Claude Fullscreen Voice Mode
-      const [handsFreeMode, setHandsFreeMode] = useState(true); // Continuous duplex turn-taking
+      const [spreadsheetRows, setSpreadsheetRows] = useState([]);
+      const [integrationConfig, setIntegrationConfig] = useState({
+        n8n_webhook_url: "",
+        sarvam_api_key: "",
+        calle_api_key: "",
+        supplier_phone_number: "+919876543210",
+        telegram_bot_token: "",
+        telegram_chat_id: "",
+        google_sheet_id: "",
+        spreadsheet_webhook_url: ""
+      });
+      const [integrationStatusMsg, setIntegrationStatusMsg] = useState("");
+      const [activeTab, setActiveTab] = useState("operator");
+      const [voiceModeOpen, setVoiceModeOpen] = useState(false);
+      const [handsFreeMode, setHandsFreeMode] = useState(true);
       const [micLevel, setMicLevel] = useState(0);
+      const [preferredLanguage, setPreferredLanguage] = useState("auto");
+      const [detectedLanguage, setDetectedLanguage] = useState("en-IN");
+      const [lastVoiceProvider, setLastVoiceProvider] = useState("Sarvam AI (saaras:v3 • bulbul:v3)");
 
       const eventEndRef = useRef(null);
       const recognitionRef = useRef(null);
@@ -213,6 +428,8 @@
       const hasGreetedRef = useRef(false);
       const hasUserSpokenRef = useRef(false);
       const recordStartRef = useRef(0);
+      const preferredLanguageRef = useRef("auto");
+      const detectedLanguageRef = useRef("en-IN");
 
       useEffect(() => { voiceEnabledRef.current = voiceEnabled; }, [voiceEnabled]);
       useEffect(() => { sessionStatusRef.current = sessionStatus; }, [sessionStatus]);
@@ -221,11 +438,19 @@
       useEffect(() => { isSpeakingRef.current = isSpeaking; }, [isSpeaking]);
       useEffect(() => { isListeningRef.current = isListening; }, [isListening]);
       useEffect(() => { voiceModeOpenRef.current = voiceModeOpen; }, [voiceModeOpen]);
+      useEffect(() => { preferredLanguageRef.current = preferredLanguage; }, [preferredLanguage]);
+      useEffect(() => { detectedLanguageRef.current = detectedLanguage; }, [detectedLanguage]);
+
+      const getEffectiveLanguage = (overrideLang = null) => {
+        if (overrideLang && overrideLang !== "auto") return overrideLang;
+        if (preferredLanguageRef.current && preferredLanguageRef.current !== "auto") {
+          return preferredLanguageRef.current;
+        }
+        return detectedLanguageRef.current || "en-IN";
+      };
 
       // ================================================================
       // BULLETPROOF WEB-AUDIO + PREFETCH SERVER TTS ENGINE
-      // Plays /api/tts MP3 streams through unlocked Web Audio Context
-      // so async SSE/STT callbacks are NEVER blocked by browser autoplay.
       // ================================================================
       const speechQueueRef = useRef([]);
       const isSpeakingInternalRef = useRef(false);
@@ -257,6 +482,8 @@
       useEffect(() => {
         fetchSummary();
         fetchAudit();
+        fetchSpreadsheet();
+        fetchIntegrationsConfig();
         const handleAnyGesture = () => unlockAudioEngine();
         window.addEventListener("click", handleAnyGesture, { passive: true });
         window.addEventListener("keydown", handleAnyGesture, { passive: true });
@@ -293,7 +520,133 @@
         }
       };
 
-      // Process the speech queue — plays one pre-fetched audio at a time via Web Audio API
+      const fetchSpreadsheet = async () => {
+        try {
+          const res = await fetch("/api/spreadsheet");
+          const data = await res.json();
+          setSpreadsheetRows(data.rows || []);
+        } catch (e) {
+          console.error("Failed to fetch spreadsheet", e);
+        }
+      };
+
+      const fetchIntegrationsConfig = async () => {
+        try {
+          const res = await fetch("/api/integrations/config");
+          const data = await res.json();
+          setIntegrationConfig((prev) => ({
+            ...prev,
+            n8n_webhook_url: data.n8n_webhook_url || data.n8n_base_url || prev.n8n_webhook_url,
+            supplier_phone_number: data.supplier_phone_number || prev.supplier_phone_number,
+            telegram_chat_id: data.telegram_chat_id || prev.telegram_chat_id,
+            google_sheet_id: data.google_sheet_id || prev.google_sheet_id,
+            spreadsheet_webhook_url: data.spreadsheet_webhook_url || prev.spreadsheet_webhook_url,
+            sarvam_configured: data.sarvam_configured ?? data.sarvam_api_key_set,
+            sarvam_api_key_masked: data.sarvam_api_key_masked || (data.sarvam_api_key_set ? "Configured" : ""),
+            calle_configured: data.calle_configured ?? data.calle_api_key_set,
+            telegram_configured: data.telegram_configured ?? data.telegram_bot_token_set,
+            calle_api_key_masked: data.calle_api_key_masked || data.calle_api_key_preview,
+            telegram_bot_token_masked: data.telegram_bot_token_masked || (data.telegram_bot_token_set ? "Configured" : "")
+          }));
+        } catch (e) {
+          console.error("Failed to fetch integrations config", e);
+        }
+      };
+
+      const recordLiveSale = async (amount = 1250, method = "UPI") => {
+        try {
+          const res = await fetch("/api/sales/record", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              business_id: "biz_001",
+              amount,
+              payment_method: method,
+              items_count: 5,
+              customer_name: "Walk-in Customer"
+            })
+          });
+          const data = await res.json();
+          await fetchSummary();
+          await fetchAudit();
+          await fetchSpreadsheet();
+          if (data && data.new_total_sales_today) {
+            setVoiceStatusText(`✅ Recorded +₹${amount.toLocaleString()} (${method}) into SQLite DB! New Gross Sales: ₹${data.new_total_sales_today.toLocaleString()}.`);
+          }
+        } catch (e) {
+          console.error("Failed to record live sale", e);
+        }
+      };
+
+      const saveIntegrationsConfig = async () => {
+        setIntegrationStatusMsg("Saving integration keys...");
+        try {
+          const res = await fetch("/api/integrations/config", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(integrationConfig)
+          });
+          await res.json();
+          setIntegrationStatusMsg("✅ Saved! Active keys updated in .env and runtime memory.");
+          await fetchIntegrationsConfig();
+        } catch (e) {
+          setIntegrationStatusMsg("❌ Failed to save integration config.");
+        }
+      };
+
+      const triggerTestCalle = async () => {
+        setIntegrationStatusMsg("📞 Calling supplier via CALL-E API (https://api.heycall-e.com/v1/calls)...");
+        try {
+          if (integrationConfig.calle_api_key || integrationConfig.supplier_phone_number) {
+            await fetch("/api/integrations/config", {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify(integrationConfig)
+            });
+          }
+          const res = await fetch("/api/integrations/test-calle", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              phone: integrationConfig.supplier_phone_number,
+              supplier_phone_number: integrationConfig.supplier_phone_number
+            })
+          });
+          const data = await res.json();
+          const callInfo = data.calle_result || data || {};
+          setIntegrationStatusMsg(`📞 CALL-E Result: ${callInfo.status || "DISPATCHED"} ${callInfo.call_id ? `(Call ID: ${callInfo.call_id})` : ""} ${callInfo.reason || callInfo.response_preview || ""}`);
+          await fetchSpreadsheet();
+          await fetchAudit();
+        } catch (e) {
+          setIntegrationStatusMsg("❌ CALL-E test call failed: " + e.message);
+        }
+      };
+
+      const triggerTestTelegram = async () => {
+        setIntegrationStatusMsg("📨 Sending payment reminder to Telegram...");
+        try {
+          if (integrationConfig.telegram_bot_token || integrationConfig.telegram_chat_id) {
+            await fetch("/api/integrations/config", {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify(integrationConfig)
+            });
+          }
+          const res = await fetch("/api/integrations/test-telegram", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ chat_id: integrationConfig.telegram_chat_id })
+          });
+          const data = await res.json();
+          const tgInfo = data.telegram_result || data || {};
+          setIntegrationStatusMsg(`📨 Telegram Result: ${tgInfo.status || "DISPATCHED"} ${tgInfo.message_id ? `(Msg ID: ${tgInfo.message_id})` : ""} ${tgInfo.reason || tgInfo.response_preview || ""}`);
+          await fetchSpreadsheet();
+          await fetchAudit();
+        } catch (e) {
+          setIntegrationStatusMsg("❌ Telegram test failed: " + e.message);
+        }
+      };
+
       const processQueue = async () => {
         if (isSpeakingInternalRef.current) return;
         if (speechQueueRef.current.length === 0) {
@@ -305,7 +658,7 @@
         }
 
         const item = speechQueueRef.current.shift();
-        const { text, fetchPromise, onFinish } = item;
+        const { text, lang, fetchPromise, onFinish } = item;
         isSpeakingInternalRef.current = true;
         setIsSpeaking(true);
         isSpeakingRef.current = true;
@@ -324,7 +677,7 @@
 
         try {
           const arrayBuffer = await fetchPromise;
-          if (!isSpeakingInternalRef.current) return; // Interrupted by stopSpeaking()
+          if (!isSpeakingInternalRef.current) return;
 
           const ctx = getAudioContext();
           if (ctx && arrayBuffer && arrayBuffer.byteLength > 100) {
@@ -349,10 +702,10 @@
           console.warn("[TTS WebAudio Fallback]", err);
         }
 
-        // Fallback to HTML5 Audio element if WebAudio decode failed
         try {
           const audio = blessedAudioRef.current || new Audio();
-          audio.src = `/api/tts?text=${encodeURIComponent(text)}`;
+          const activeLang = lang || getEffectiveLanguage();
+          audio.src = `/api/tts?text=${encodeURIComponent(text)}&lang=${encodeURIComponent(activeLang)}`;
           currentSourceRef.current = audio;
           audio.onended = advanceNext;
           audio.onerror = advanceNext;
@@ -363,8 +716,7 @@
         }
       };
 
-      // Queue text to be spoken with immediate background audio pre-fetching
-      const speakInstant = (text, onFinishCallback = null) => {
+      const speakInstant = (text, onFinishCallback = null, overrideLang = null) => {
         if (!text || !voiceEnabledRef.current) {
           if (onFinishCallback) onFinishCallback();
           return;
@@ -374,31 +726,29 @@
           if (onFinishCallback) onFinishCallback();
           return;
         }
-        // Prevent consecutive duplicate sentences
         if (lastSpokenTextRef.current === cleanText && (isSpeakingInternalRef.current || speechQueueRef.current.length > 0)) {
           return;
         }
         lastSpokenTextRef.current = cleanText;
+        const activeLang = getEffectiveLanguage(overrideLang);
 
-        // Immediately start downloading MP3 in background so it's ready when its turn arrives
-        const fetchPromise = fetch(`/api/tts?text=${encodeURIComponent(cleanText)}`)
+        const fetchPromise = fetch(`/api/tts?text=${encodeURIComponent(cleanText)}&lang=${encodeURIComponent(activeLang)}`)
           .then((r) => (r.ok ? r.arrayBuffer() : null))
           .catch(() => null);
 
-        speechQueueRef.current.push({ text: cleanText, fetchPromise, onFinish: onFinishCallback });
+        speechQueueRef.current.push({ text: cleanText, lang: activeLang, fetchPromise, onFinish: onFinishCallback });
         processQueue();
       };
 
-      // Speak immediately — clears queue, stops current audio, plays this right now
-      const speakImmediate = (text, onFinishCallback = null) => {
+      const speakImmediate = (text, onFinishCallback = null, overrideLang = null) => {
         stopSpeaking();
         lastSpokenTextRef.current = "";
-        speakInstant(text, onFinishCallback);
+        speakInstant(text, onFinishCallback, overrideLang);
       };
 
-      const enqueueVoiceNarration = (text, forceSpeak = false) => {
+      const enqueueVoiceNarration = (text, forceSpeak = false, overrideLang = null) => {
         if (!text || (!voiceEnabledRef.current && !forceSpeak)) return;
-        speakInstant(text);
+        speakInstant(text, null, overrideLang);
       };
 
       const stopSpeaking = () => {
@@ -416,7 +766,6 @@
         setCurrentSpokenLine("");
       };
 
-      // Hands-Free Auto-Listen Trigger (Continuous Duplex Mode like ChatGPT Voice Mode)
       const handlePostSpeechAutoListen = () => {
         if (!handsFreeModeRef.current) return;
 
@@ -434,36 +783,44 @@
         }
       };
 
-      // Launch Task Stream
-      const handleExecute = async (taskPrompt) => {
+      const handleExecute = async (taskPrompt, overrideLang = null) => {
         unlockAudioEngine();
         const textToRun = (taskPrompt !== undefined ? taskPrompt : prompt).trim();
         if (!textToRun || isStreaming) return;
+
+        const activeLang = getEffectiveLanguage(overrideLang);
 
         setVoiceHistory((prev) => [...prev.slice(-6), { role: "user", text: textToRun }]);
 
         const lower = textToRun.toLowerCase();
 
-        // 1. If currently waiting for approval: parse decision
         if (sessionStatusRef.current === "WAITING_APPROVAL" && activeTaskIdRef.current) {
-          if (lower.includes("approve") || lower.includes("yes") || lower.includes("allow") || lower.includes("go ahead") || lower.includes("confirm") || lower.includes("proceed") || lower.includes("sure") || lower.includes("ok")) {
+          if (
+            lower.includes("approve") || lower.includes("yes") || lower.includes("allow") ||
+            lower.includes("go ahead") || lower.includes("confirm") || lower.includes("proceed") ||
+            lower.includes("sure") || lower.includes("ok") || lower.includes("haan") ||
+            lower.includes("haudu") || lower.includes("मंजूर") || lower.includes("हाँ") ||
+            lower.includes("अप्रूव") || lower.includes("ಹೌದು") || lower.includes("ಅನುಮೋದಿಸಿ")
+          ) {
             handleApproval("allow");
             return;
           }
-          if (lower.includes("reject") || lower.includes("deny") || lower.includes("cancel") || lower.includes("no") || lower.includes("abort") || lower.includes("stop")) {
+          if (
+            lower.includes("reject") || lower.includes("deny") || lower.includes("cancel") ||
+            lower.includes("no") || lower.includes("abort") || lower.includes("stop") ||
+            lower.includes("nahi") || lower.includes("beda") || lower.includes("नहीं") ||
+            lower.includes("रद्द") || lower.includes("ಬೇಡ") || lower.includes("ರದ್ದು")
+          ) {
             handleApproval("deny");
             return;
           }
         }
 
-        // 2. If currently waiting for interactive question input (e.g. campaign channel/discount):
         if (sessionStatusRef.current === "WAITING_FOR_USER_INPUT" && activeTaskIdRef.current) {
           handleInteractiveResponse(textToRun);
           return;
         }
 
-        // 3. New Task: Stop any old speech and start streaming SSE immediately
-        // (The first SSE event has pre-warmed voice_text and arrives in <100ms!)
         stopSpeaking();
         lastSpokenTextRef.current = "";
 
@@ -479,21 +836,20 @@
           const initRes = await fetch("/api/tasks", {
             method: "POST",
             headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ business_id: "biz_001", prompt: textToRun })
+            body: JSON.stringify({ business_id: "biz_001", prompt: textToRun, language_code: activeLang })
           });
           const initData = await initRes.json();
           const taskId = initData.task_id;
           setActiveTaskId(taskId);
           activeTaskIdRef.current = taskId;
 
-          const eventSource = new EventSource(`/api/tasks/${taskId}/events?prompt=${encodeURIComponent(textToRun)}`);
+          const eventSource = new EventSource(`/api/tasks/${taskId}/events?prompt=${encodeURIComponent(textToRun)}&lang=${encodeURIComponent(activeLang)}`);
 
           eventSource.onmessage = (e) => {
             try {
               const evt = JSON.parse(e.data);
               setEvents((prev) => [...prev, evt]);
 
-              // Update live visual agent step indicator
               if (evt.type === "thread.created") {
                 setActiveAgentStep(`TrueForge Subagent: ${evt.title}...`);
               } else if (evt.type === "sandbox.created") {
@@ -503,12 +859,10 @@
                 setActiveAgentStep(stepDesc);
               }
 
-              // Live Spoken Narration from Agent
               if (evt.voice_text) {
-                enqueueVoiceNarration(evt.voice_text);
+                enqueueVoiceNarration(evt.voice_text, false, evt.language_code || activeLang);
               }
 
-              // Interactive Question Gate
               if (evt.type === "agent.question_required") {
                 setSessionStatus("WAITING_FOR_USER_INPUT");
                 sessionStatusRef.current = "WAITING_FOR_USER_INPUT";
@@ -517,7 +871,6 @@
                 playChime('approval');
               }
 
-              // Approval Gate
               if (evt.type === "tool.approval_required") {
                 setSessionStatus("WAITING_APPROVAL");
                 sessionStatusRef.current = "WAITING_APPROVAL";
@@ -528,7 +881,6 @@
                 playChime('approval');
               }
 
-              // Turn Completion
               if (evt.type === "turn.done") {
                 if (evt.state?.status === "waiting_for_input") {
                   setIsStreaming(false);
@@ -539,6 +891,7 @@
                   setActiveAgentStep("");
                   fetchSummary();
                   fetchAudit();
+                  fetchSpreadsheet();
                   eventSource.close();
                 } else if (evt.state?.required_actions?.length) {
                   setIsStreaming(false);
@@ -563,11 +916,11 @@
         }
       };
 
-      // Continue Task with Interactive Response (Campaign Options)
       const handleInteractiveResponse = async (choiceText) => {
         unlockAudioEngine();
         const taskId = activeTaskIdRef.current || activeTaskId;
         if (!taskId) return;
+        const activeLang = getEffectiveLanguage();
         stopSpeaking();
         lastSpokenTextRef.current = "";
         setIsStreaming(true);
@@ -580,7 +933,7 @@
           const res = await fetch(`/api/tasks/${taskId}/input`, {
             method: "POST",
             headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ input: choiceText })
+            body: JSON.stringify({ input: choiceText, language_code: activeLang })
           });
 
           const reader = res.body.getReader();
@@ -603,7 +956,7 @@
                     setActiveAgentStep(evt.agent_step || `Running ${evt.tool_name}...`);
                   }
                   if (evt.voice_text) {
-                    enqueueVoiceNarration(evt.voice_text);
+                    enqueueVoiceNarration(evt.voice_text, false, evt.language_code || activeLang);
                   }
                   if (evt.type === "tool.approval_required") {
                     setSessionStatus("WAITING_APPROVAL");
@@ -629,11 +982,11 @@
         }
       };
 
-      // Handle Approval / Rejection
       const handleApproval = async (decision) => {
         unlockAudioEngine();
         const taskId = activeTaskIdRef.current || activeTaskId;
         if (!taskId) return;
+        const activeLang = getEffectiveLanguage();
         stopSpeaking();
         lastSpokenTextRef.current = "";
         setIsStreaming(true);
@@ -646,7 +999,11 @@
           const res = await fetch(endpoint, {
             method: "POST",
             headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ decision, reason: decision === "allow" ? "Approved by store manager." : "Declined by store manager." })
+            body: JSON.stringify({
+              decision,
+              reason: decision === "allow" ? "Approved by store manager." : "Declined by store manager.",
+              language_code: activeLang
+            })
           });
 
           const reader = res.body.getReader();
@@ -669,7 +1026,7 @@
                     setActiveAgentStep(evt.agent_step || `Running ${evt.tool_name}...`);
                   }
                   if (evt.voice_text) {
-                    enqueueVoiceNarration(evt.voice_text);
+                    enqueueVoiceNarration(evt.voice_text, false, evt.language_code || activeLang);
                   }
                   if (evt.type === "turn.done") {
                     const nextStatus = decision === "allow" ? "COMPLETED" : "REJECTED";
@@ -679,6 +1036,7 @@
                     setActiveAgentStep("");
                     fetchSummary();
                     fetchAudit();
+                    fetchSpreadsheet();
                   }
                 } catch (ex) {
                   console.error(ex);
@@ -693,8 +1051,6 @@
         }
       };
 
-      // Start Microphone Listening Session (with Interim Fix + WebAudio Silence Detection)
-      // Start Microphone Listening Session (Dedicated WebAudio Time-Domain RMS VAD + 200ms Chunk Flushing)
       const startListeningSession = async () => {
         unlockAudioEngine();
         if (isListeningRef.current) return;
@@ -709,16 +1065,15 @@
         setMicLevel(0);
         playChime('listen');
 
-        let statusPrompt = "Listening... Speak naturally (e.g. 'Start a campaign', 'Send payment reminders', 'Close my shop')";
+        let statusPrompt = "Listening (English / हिंदी / ಕನ್ನಡ)... Speak naturally!";
         if (sessionStatusRef.current === "WAITING_APPROVAL") {
-          statusPrompt = "Awaiting decision... Say 'Approve' or 'Deny'";
+          statusPrompt = "Awaiting decision... Say 'Approve' / 'हाँ' / 'ಹೌದು' or 'Deny'";
         } else if (sessionStatusRef.current === "WAITING_FOR_USER_INPUT") {
           statusPrompt = "Awaiting response... Say your choice (e.g. 'WhatsApp broadcast with 15% discount')";
         }
         setVoiceStatusText(statusPrompt);
 
         try {
-          // Ensure Windows OS CoreAudio microphone is unmuted & set to 100% gain
           fetch("/api/voice/ensure-mic", { method: "POST" }).catch(() => {});
 
           const rawStream = await navigator.mediaDevices.getUserMedia({
@@ -729,8 +1084,6 @@
             }
           });
 
-          // Route through WebAudio GainNode (2.5x boost) for both VAD and MediaRecorder
-          let recordStream = rawStream;
           let vadInterval = null;
           let maxTimer = null;
           let analyser = null;
@@ -757,7 +1110,6 @@
           mediaRecorderRef.current = mediaRecorder;
           audioChunksRef.current = [];
 
-          // Time-Domain RMS Voice Activity Detection (VAD)
           try {
             if (analyser) {
               const timeData = new Uint8Array(analyser.fftSize);
@@ -769,7 +1121,6 @@
                   clearInterval(vadInterval);
                   return;
                 }
-                // Ignore first 500ms so the listen chime doesn't trigger VAD
                 if (Date.now() - recordStartRef.current < 500) return;
 
                 analyser.getByteTimeDomainData(timeData);
@@ -828,8 +1179,8 @@
               return;
             }
 
-            setVoiceStatusText("Transcribing your voice...");
-            setActiveAgentStep("Voice Agent: Transcribing microphone audio...");
+            setVoiceStatusText("Sarvam AI transcribing your voice...");
+            setActiveAgentStep("Sarvam AI (saaras:v3): Transcribing & detecting language...");
             const audioBlob = new Blob(chunks, { type: mediaRecorder.mimeType || 'audio/webm' });
             const reader = new FileReader();
             reader.onloadend = async () => {
@@ -840,20 +1191,27 @@
                   headers: { "Content-Type": "application/json" },
                   body: JSON.stringify({
                     audio_base64: base64String,
-                    mime_type: mediaRecorder.mimeType || 'audio/webm'
+                    mime_type: mediaRecorder.mimeType || 'audio/webm',
+                    preferred_language: preferredLanguageRef.current
                   })
                 });
                 const data = await res.json();
                 setIsListening(false);
                 isListeningRef.current = false;
                 setVoiceStatusText("");
+                const respLang = data.language_code || getEffectiveLanguage();
+                setDetectedLanguage(respLang);
+                detectedLanguageRef.current = respLang;
+                if (data.provider) {
+                  setLastVoiceProvider(data.provider);
+                }
                 if (data.transcript && data.transcript.trim()) {
                   const cleanSpoken = data.transcript.trim();
                   setPrompt(cleanSpoken);
                   playChime('ack');
-                  handleExecute(cleanSpoken);
+                  handleExecute(cleanSpoken, respLang);
                 } else {
-                  setActiveAgentStep("Didn't catch that — tap the Orb and speak your command");
+                  setActiveAgentStep("Didn't catch that — tap Speak and state your command");
                 }
               } catch (err) {
                 console.error("Backend STT error:", err);
@@ -866,10 +1224,8 @@
             reader.readAsDataURL(audioBlob);
           };
 
-          // Flush audio chunks every 200ms so no speech is ever lost when stopping
           mediaRecorder.start(200);
 
-          // Allow up to 14 seconds of listening before timeout
           maxTimer = setTimeout(() => {
             if (mediaRecorder.state !== "inactive") {
               try { mediaRecorder.stop(); } catch (e) {}
@@ -905,919 +1261,1332 @@
       const handleVoiceToggle = () => {
         unlockAudioEngine();
         if (isListening) {
-          // If auto-listen just turned on and the user hasn't spoken yet, keep listening when they tap the Orb!
           if (!hasUserSpokenRef.current && Date.now() - recordStartRef.current < 4000) {
             recordStartRef.current = Date.now();
             playChime('listen');
             setVoiceStatusText("🎙️ Microphone Active — Speak your command now!");
             return;
           }
-          // Otherwise, user has spoken and is tapping the Orb to finish & send immediately
           finishAndSendVoice();
         } else {
           startListeningSession();
         }
       };
 
+      // Safe fallbacks for business float calculation
+      const targetFloat = business ? (business.target_cash_float ?? business.cash_drawer_target ?? 5000) : 5000;
+      const currentCash = business ? (business.current_cash_in_drawer ?? 14850) : 14850;
+      const safeDropAmt = Math.max(0, currentCash - targetFloat);
+      const totalSalesFormatted = metrics ? metrics.total_sales_today.toLocaleString() : "9,850";
+
+      // Latest spoken message from events or live speech
+      const lastSpokenEvent = [...events].reverse().find((e) => e.voice_text || e.type === "model.message.delta");
+      const activeDisplayTranscript =
+        isListening
+          ? voiceStatusText
+          : currentSpokenLine
+          ? currentSpokenLine
+          : lastSpokenEvent
+          ? (lastSpokenEvent.content || lastSpokenEvent.voice_text)
+          : voiceHistory.length > 0
+          ? voiceHistory[voiceHistory.length - 1].text
+          : null;
+
       return (
-        <div className="flex flex-col min-h-screen relative">
-          {/* Top Header */}
-          <header className="border-b border-slate-800 bg-slate-900/90 backdrop-blur px-6 py-4 flex items-center justify-between sticky top-0 z-40">
-            <div className="flex items-center space-x-4">
-              <div className="h-10 w-10 rounded-xl bg-gradient-to-tr from-brand-600 via-emerald-600 to-indigo-600 flex items-center justify-center shadow-lg shadow-brand-500/20">
-                <i className="fa-solid fa-cube text-white text-lg"></i>
-              </div>
-              <div>
-                <div className="flex items-center space-x-2">
-                  <h1 className="font-bold text-lg text-white tracking-tight">OperatorOS</h1>
-                  <span className="text-xs bg-indigo-500/20 text-indigo-400 border border-indigo-500/30 px-2 py-0.5 rounded-full font-mono font-medium">TrueForge Harness</span>
-                  <span className="text-xs bg-emerald-500/20 text-emerald-400 border border-emerald-500/30 px-2 py-0.5 rounded-full font-medium">Voice Mode</span>
+        <div className="flex flex-col min-h-screen">
+          {/* =====================================================================
+              1. UNIFIED TOP HEADER BAR (Navigation + Audio Controls in One Bar)
+             ===================================================================== */}
+          <header className="border-b border-[#E8E4DF] bg-white sticky top-0 z-40 px-4 sm:px-6 shadow-sm">
+            <div className="max-w-[1400px] mx-auto py-3 flex flex-wrap items-center justify-between gap-4">
+              {/* Brand + Store Identity */}
+              <div className="flex items-center space-x-3">
+                <div className="w-9 h-9 rounded-md bg-[#1A1A1A] text-[#D4A84B] flex items-center justify-center shadow-sm">
+                  <i className="fa-solid fa-feather-pointed text-sm"></i>
                 </div>
-                <p className="text-xs text-slate-400">{business ? business.name : "Loading..."} • {business ? business.category : ""}</p>
+                <div>
+                  <div className="flex items-center space-x-2">
+                    <h1 className="font-display text-lg sm:text-xl font-bold text-[#1A1A1A] tracking-tight">
+                      OperatorOS
+                    </h1>
+                    <span className="small-caps px-2 py-0.5 rounded bg-[#F5F3F0] text-[#B8860B] border border-[#E8E4DF]">
+                      TrueForge AI
+                    </span>
+                  </div>
+                  <p className="text-xs text-[#6B6B6B]">
+                    {business ? `${business.name} • ${business.category}` : "Green Valley Organic Grocers"}
+                  </p>
+                </div>
               </div>
-            </div>
 
-            {/* Controls & ChatGPT Voice Mode Toggle */}
-            <div className="flex items-center space-x-3 text-xs">
-              {/* ChatGPT Voice Mode Button */}
-              <button
-                onClick={() => {
-                  unlockAudioEngine();
-                  setVoiceModeOpen(true);
-                  voiceModeOpenRef.current = true;
-                  if (!hasGreetedRef.current) {
-                    hasGreetedRef.current = true;
-                    if (!isListening && !isSpeaking) {
-                      speakImmediate("Namaste Rajesh-ji! Operator O S live voice mode is active. How can I help with your store today?");
+              {/* Center Workspace Tab Switcher */}
+              <nav aria-label="Workspace Views" className="flex flex-wrap items-center gap-1.5 bg-[#F5F3F0] p-1 rounded-lg border border-[#E8E4DF]">
+                {[
+                  { id: "operator", label: "Operator Cockpit", icon: "fa-terminal" },
+                  { id: "spreadsheet", label: `Live Spreadsheet (${spreadsheetRows.length})`, icon: "fa-table" },
+                  { id: "integrations", label: "n8n & API Setup", icon: "fa-plug" },
+                  { id: "audit", label: `Audit Trail (${auditLogs.length})`, icon: "fa-list-check" }
+                ].map((tab) => (
+                  <button
+                    key={tab.id}
+                    onClick={() => {
+                      setActiveTab(tab.id);
+                      if (tab.id === "spreadsheet") fetchSpreadsheet();
+                      if (tab.id === "integrations") fetchIntegrationsConfig();
+                      if (tab.id === "audit") fetchAudit();
+                    }}
+                    className={`serif-focus px-3.5 py-1.5 rounded-md text-xs font-medium transition-all duration-150 flex items-center space-x-1.5 ${
+                      activeTab === tab.id
+                        ? "bg-white text-[#1A1A1A] shadow-sm border border-[#B8860B]/40 font-semibold"
+                        : "text-[#6B6B6B] hover:text-[#1A1A1A]"
+                    }`}>
+                    <i className={`fa-solid ${tab.icon} ${activeTab === tab.id ? "text-[#B8860B]" : "text-[#6B6B6B]"}`}></i>
+                    <span>{tab.label}</span>
+                  </button>
+                ))}
+              </nav>
+
+              {/* Right Voice Controls */}
+              <div className="flex items-center space-x-2">
+                <SerifButton
+                  variant="outline"
+                  size="xs"
+                  active={voiceEnabled}
+                  onClick={() => {
+                    const next = !voiceEnabled;
+                    setVoiceEnabled(next);
+                    if (!next) stopSpeaking();
+                  }}>
+                  <i className={`fa-solid ${voiceEnabled ? "fa-volume-high text-[#B8860B]" : "fa-volume-xmark"} mr-1.5`}></i>
+                  <span>Voice: {voiceEnabled ? "ON" : "MUTED"}</span>
+                </SerifButton>
+
+                <SerifButton
+                  variant="primary"
+                  size="xs"
+                  onClick={() => {
+                    unlockAudioEngine();
+                    setVoiceModeOpen(true);
+                    voiceModeOpenRef.current = true;
+                    if (!hasGreetedRef.current) {
+                      hasGreetedRef.current = true;
+                      if (!isListening && !isSpeaking) {
+                        speakImmediate("Namaste Rajesh-ji! Operator O S live voice mode is active. How can I help with your store today?");
+                      }
+                    } else if (!isListening && !isSpeaking) {
+                      startListeningSession();
                     }
-                  } else if (!isListening && !isSpeaking) {
-                    startListeningSession();
-                  }
-                }}
-                className="flex items-center space-x-2 px-4 py-2 rounded-xl bg-gradient-to-r from-indigo-600 via-purple-600 to-pink-600 hover:from-indigo-500 hover:to-purple-500 text-white font-semibold shadow-lg shadow-purple-500/25 transition">
-                <i className="fa-solid fa-wand-magic-sparkles text-sm animate-pulse"></i>
-                <span>Live Voice Mode (ChatGPT Style)</span>
-              </button>
-
-              <button
-                onClick={() => {
-                  const next = !voiceEnabled;
-                  setVoiceEnabled(next);
-                  if (!next) stopSpeaking();
-                }}
-                className={`flex items-center space-x-2 px-3.5 py-2 rounded-xl border font-medium transition ${
-                  voiceEnabled
-                    ? "bg-emerald-500/15 border-emerald-500/40 text-emerald-300"
-                    : "bg-slate-800 border-slate-700 text-slate-400"
-                }`}>
-                <i className={`fa-solid ${voiceEnabled ? "fa-volume-high" : "fa-volume-xmark"}`}></i>
-                <span>Voice: {voiceEnabled ? "ON" : "MUTED"}</span>
-              </button>
-
-              <div className="hidden lg:flex items-center space-x-2 bg-slate-800/80 border border-slate-700/80 px-3 py-1.5 rounded-lg">
-                <span className="h-2 w-2 rounded-full bg-emerald-400 animate-pulse"></span>
-                <span className="text-slate-300 font-medium">TrueForge</span>
-              </div>
-              <div className="hidden lg:flex items-center space-x-2 bg-slate-800/80 border border-slate-700/80 px-3 py-1.5 rounded-lg">
-                <i className="fa-solid fa-brain text-purple-400"></i>
-                <span className="text-slate-300 font-medium">Cognee</span>
-              </div>
-              <div className="hidden lg:flex items-center space-x-2 bg-slate-800/80 border border-slate-700/80 px-3 py-1.5 rounded-lg">
-                <i className="fa-solid fa-diagram-project text-amber-400"></i>
-                <span className="text-slate-300 font-medium">n8n Cloud</span>
+                  }}>
+                  <i className="fa-solid fa-microphone-lines mr-1.5"></i>
+                  <span>Fullscreen Voice HUD</span>
+                </SerifButton>
               </div>
             </div>
           </header>
 
-          {/* Real-time Voice Speaking / Listening Banner */}
-          {(isListening || isSpeaking || voiceStatusText) && (
-            <div className={`px-6 py-2.5 border-b flex items-center justify-between text-xs transition ${
-              isListening
-                ? "bg-rose-950/70 border-rose-800/80 text-rose-200"
-                : "bg-indigo-950/70 border-indigo-800/80 text-indigo-200"
-            }`}>
-              <div className="flex items-center space-x-3">
-                <div className="voice-wave text-emerald-400">
-                  <span></span><span></span><span></span><span></span>
-                </div>
-                <span className="font-semibold uppercase tracking-wider text-[10px] px-2 py-0.5 rounded bg-white/10">
-                  {isListening ? `🎙️ Mic Active (${micLevel}%)` : "🔊 Operator Speaking"}
-                </span>
-                <span className="text-slate-200 font-medium truncate max-w-2xl">
-                  {isListening ? voiceStatusText : currentSpokenLine}
-                </span>
-              </div>
-              <div className="flex items-center space-x-2">
-                {isListening && (
-                  <button
-                    onClick={finishAndSendVoice}
-                    className="text-[11px] bg-emerald-600 hover:bg-emerald-500 text-white px-3 py-1 rounded-lg font-bold shadow">
-                    <i className="fa-solid fa-paper-plane mr-1"></i>Done Speaking • Send Now
-                  </button>
-                )}
-                {isSpeaking && (
-                  <button
-                    onClick={stopSpeaking}
-                    className="text-[11px] bg-slate-800 hover:bg-slate-700 text-slate-300 px-2.5 py-1 rounded-lg border border-slate-700">
-                    Stop Audio
-                  </button>
-                )}
-                <button
-                  onClick={() => setVoiceModeOpen(true)}
-                  className="text-[11px] bg-indigo-600 hover:bg-indigo-500 text-white px-2.5 py-1 rounded-lg font-medium">
-                  Open Voice HUD
-                </button>
-              </div>
-            </div>
-          )}
-
-          {/* Quick Business KPI Metrics */}
-          <div className="bg-slate-900/60 border-b border-slate-800/80 px-6 py-3.5 grid grid-cols-2 sm:grid-cols-4 gap-4">
-            <div className="bg-slate-800/40 border border-slate-800 p-3 rounded-xl flex items-center justify-between">
-              <div>
-                <p className="text-xs text-slate-400 font-medium">Today's Gross Sales</p>
-                <p className="text-lg font-bold text-white mt-0.5">₹{metrics ? metrics.total_sales_today.toLocaleString() : "9,850"}</p>
-                <p className="text-[10px] text-slate-500 mt-0.5">Cash: ₹4,850 • UPI: ₹3,500 • Card: ₹1,500</p>
-              </div>
-              <div className="h-9 w-9 rounded-lg bg-emerald-500/10 text-emerald-400 flex items-center justify-center">
-                <i className="fa-solid fa-chart-line text-sm"></i>
-              </div>
-            </div>
-
-            <div className="bg-slate-800/40 border border-slate-800 p-3 rounded-xl flex items-center justify-between">
-              <div>
-                <p className="text-xs text-slate-400 font-medium">Cash in Drawer</p>
-                <p className="text-lg font-bold text-emerald-400 mt-0.5">₹{business ? business.current_cash_in_drawer.toLocaleString() : "14,850"}</p>
-                <p className="text-[10px] text-slate-500 mt-0.5">Float Target: ₹5,000 | Deposit: ₹9,850</p>
-              </div>
-              <div className="h-9 w-9 rounded-lg bg-emerald-500/10 text-emerald-400 flex items-center justify-center">
-                <i className="fa-solid fa-vault text-sm"></i>
-              </div>
-            </div>
-
-            <div className="bg-slate-800/40 border border-slate-800 p-3 rounded-xl flex items-center justify-between">
-              <div>
-                <p className="text-xs text-slate-400 font-medium">Low Stock Alerts</p>
-                <p className="text-lg font-bold text-amber-400 mt-0.5">{metrics ? metrics.low_stock_items_count : "4"} Items Depleted</p>
-                <p className="text-[10px] text-slate-500 mt-0.5">Milk, Eggs, Bread, Yogurt</p>
-              </div>
-              <div className="h-9 w-9 rounded-lg bg-amber-500/10 text-amber-400 flex items-center justify-center">
-                <i className="fa-solid fa-triangle-exclamation text-sm"></i>
-              </div>
-            </div>
-
-            <div className="bg-slate-800/40 border border-slate-800 p-3 rounded-xl flex items-center justify-between">
-              <div>
-                <p className="text-xs text-slate-400 font-medium">Overdue Customer Dues</p>
-                <p className="text-lg font-bold text-rose-400 mt-0.5">₹{metrics ? metrics.total_overdue_dues.toLocaleString() : "4,250"}</p>
-                <p className="text-[10px] text-slate-500 mt-0.5">{metrics ? metrics.overdue_customers_count : "2"} accounts &gt; 7 days</p>
-              </div>
-              <div className="h-9 w-9 rounded-lg bg-rose-500/10 text-rose-400 flex items-center justify-center">
-                <i className="fa-solid fa-receipt text-sm"></i>
-              </div>
-            </div>
-          </div>
-
-          {/* Navigation Bar / Tabs */}
-          <div className="bg-slate-900 border-b border-slate-800 px-6 py-2 flex space-x-6 text-sm">
-            <button
-              onClick={() => setActiveTab("operator")}
-              className={`pb-1 border-b-2 font-medium transition ${activeTab === "operator" ? "border-brand-500 text-brand-400" : "border-transparent text-slate-400 hover:text-slate-200"}`}>
-              <i className="fa-solid fa-terminal mr-2"></i>Operator Console
-            </button>
-            <button
-              onClick={() => setActiveTab("audit")}
-              className={`pb-1 border-b-2 font-medium transition ${activeTab === "audit" ? "border-brand-500 text-brand-400" : "border-transparent text-slate-400 hover:text-slate-200"}`}>
-              <i className="fa-solid fa-list-check mr-2"></i>Audit Log & Ledger
-            </button>
-          </div>
-
-          {/* Main Layout */}
-          {activeTab === "operator" ? (
-            <main className="flex-1 px-6 py-6 grid grid-cols-1 lg:grid-cols-12 gap-6 max-w-7xl mx-auto w-full">
-              {/* Left Column: Command Bar & TrueForge Activity Stream (7 cols) */}
-              <div className="lg:col-span-7 flex flex-col space-y-4">
-                {/* Voice-First Command Bar */}
-                <div className="bg-slate-900 border border-slate-800 rounded-2xl p-4 shadow-xl">
-                  <div className="flex items-center space-x-3">
+          {/* =====================================================================
+              2. COMPACT 4-CARD LIVE KPI BAR (Always Visible Above the Cockpit)
+             ===================================================================== */}
+          <section aria-label="Live SQLite Store Metrics" className="border-b border-[#E8E4DF] bg-[#F5F3F0]/70 px-4 sm:px-6 py-3">
+            <div className="max-w-[1400px] mx-auto grid grid-cols-2 lg:grid-cols-4 gap-3">
+              {/* Metric 1: Gross Sales */}
+              <div className="bg-white border border-[#E8E4DF] rounded-lg px-4 py-2.5 shadow-sm flex items-center justify-between">
+                <div>
+                  <div className="flex items-center space-x-2">
+                    <span className="small-caps text-[#6B6B6B]">Today&apos;s Gross Sales</span>
                     <button
-                      onClick={isListening ? finishAndSendVoice : handleVoiceToggle}
-                      title="Click & Speak to OperatorOS"
-                      className={`h-12 px-4 rounded-xl flex items-center space-x-2.5 font-semibold text-xs transition shadow-lg ${
+                      onClick={() => recordLiveSale(1250, "UPI")}
+                      title="Insert a real ₹1,250 sale row into SQLite DB"
+                      className="serif-focus text-[11px] font-mono font-semibold px-2 py-0.5 rounded bg-[rgba(184,134,11,0.12)] text-[#B8860B] hover:bg-[#B8860B] hover:text-white transition-colors">
+                      +₹1,250 Sale
+                    </button>
+                  </div>
+                  <p className="font-display text-2xl font-bold text-[#1A1A1A] mt-0.5">
+                    ₹{totalSalesFormatted}
+                  </p>
+                  <p className="text-[11px] text-[#6B6B6B]">
+                    Cash ₹{metrics?.cash_sales !== undefined ? metrics.cash_sales.toLocaleString() : "4,850"} • UPI ₹{metrics?.upi_sales !== undefined ? metrics.upi_sales.toLocaleString() : "3,500"}
+                  </p>
+                </div>
+                <div className="w-9 h-9 rounded-full bg-[#F5F3F0] border border-[#E8E4DF] flex items-center justify-center text-[#B8860B] shrink-0">
+                  <i className="fa-solid fa-chart-line text-sm"></i>
+                </div>
+              </div>
+
+              {/* Metric 2: Cash Drawer */}
+              <div className="bg-white border border-[#E8E4DF] rounded-lg px-4 py-2.5 shadow-sm flex items-center justify-between">
+                <div>
+                  <span className="small-caps text-[#6B6B6B] block">Cash in Drawer</span>
+                  <p className="font-display text-2xl font-bold text-[#1A1A1A] mt-0.5">
+                    ₹{currentCash.toLocaleString()}
+                  </p>
+                  <p className="text-[11px] text-[#6B6B6B]">
+                    Float ₹{targetFloat.toLocaleString()} • Drop ₹{safeDropAmt.toLocaleString()}
+                  </p>
+                </div>
+                <div className="w-9 h-9 rounded-full bg-[#F5F3F0] border border-[#E8E4DF] flex items-center justify-center text-[#B8860B] shrink-0">
+                  <i className="fa-solid fa-vault text-sm"></i>
+                </div>
+              </div>
+
+              {/* Metric 3: Low Stock Alerts */}
+              <div className="bg-white border border-[#E8E4DF] rounded-lg px-4 py-2.5 shadow-sm flex items-center justify-between">
+                <div>
+                  <span className="small-caps text-[#6B6B6B] block">Low Stock Alerts</span>
+                  <p className="font-display text-2xl font-bold text-[#B8860B] mt-0.5">
+                    {metrics ? metrics.low_stock_items_count : 4} Items Low
+                  </p>
+                  <p className="text-[11px] text-[#6B6B6B]">
+                    Milk, Eggs, Bread, Yogurt (CALL-E)
+                  </p>
+                </div>
+                <div className="w-9 h-9 rounded-full bg-[#F5F3F0] border border-[#E8E4DF] flex items-center justify-center text-[#B8860B] shrink-0">
+                  <i className="fa-solid fa-triangle-exclamation text-sm"></i>
+                </div>
+              </div>
+
+              {/* Metric 4: Overdue Customer Dues */}
+              <div className="bg-white border border-[#E8E4DF] rounded-lg px-4 py-2.5 shadow-sm flex items-center justify-between">
+                <div>
+                  <span className="small-caps text-[#6B6B6B] block">Overdue Credit Dues</span>
+                  <p className="font-display text-2xl font-bold text-[#1A1A1A] mt-0.5">
+                    ₹{metrics ? metrics.total_overdue_dues.toLocaleString() : "4,250"}
+                  </p>
+                  <p className="text-[11px] text-[#6B6B6B]">
+                    {metrics ? metrics.overdue_customers_count : 2} accounts &gt; 7d (Telegram)
+                  </p>
+                </div>
+                <div className="w-9 h-9 rounded-full bg-[#F5F3F0] border border-[#E8E4DF] flex items-center justify-center text-[#B8860B] shrink-0">
+                  <i className="fa-solid fa-receipt text-sm"></i>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          {/* =====================================================================
+              3. MAIN WORKSPACE AREA (SIDE-BY-SIDE COMMAND & LIVE DISPLAY COCKPIT)
+             ===================================================================== */}
+          <div className="flex-1 max-w-[1400px] mx-auto w-full px-4 sm:px-6 py-5">
+
+            {activeTab === "operator" ? (
+              /* =================================================================
+                 TAB 1: SIDE-BY-SIDE OPERATOR COCKPIT
+                 Left (5 Cols): Command Input + Live Voice Stage + Quick Actions + Approval Gate
+                 Right (7 Cols): Live Execution Display + Spoken Output + Live Ledger Feed
+                 ================================================================= */
+              <main className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+
+                {/* ===============================================================
+                    LEFT COLUMN (5 COLS): COMMAND DECK & VOICE CONTROL STAGE
+                   =============================================================== */}
+                <div className="lg:col-span-5 flex flex-col space-y-5">
+
+                  {/* 1. UNIFIED VOICE & TEXT COMMAND DECK */}
+                  <SerifCard
+                    accentTop={true}
+                    elevated={true}
+                    label="Step 1 • Issue Command"
+                    title="Voice & Text Command Deck"
+                    headerRight={
+                      <span className={`font-mono text-[11px] font-semibold px-2.5 py-0.5 rounded border ${
                         isListening
-                          ? "bg-rose-600 hover:bg-emerald-600 text-white pulse-ring"
-                          : "bg-gradient-to-r from-indigo-600 to-purple-600 hover:from-indigo-500 hover:to-purple-500 text-white"
+                          ? "bg-[#B8860B] text-white border-[#B8860B]"
+                          : isSpeaking
+                          ? "bg-[#1A1A1A] text-[#D4A84B] border-[#1A1A1A]"
+                          : "bg-[#F5F3F0] text-[#6B6B6B] border-[#E8E4DF]"
                       }`}>
-                      <i className={`fa-solid ${isListening ? "fa-paper-plane text-base" : "fa-microphone text-base"}`}></i>
-                      <span>{isListening ? "Send Voice Now" : "Tap to Speak"}</span>
-                    </button>
-
-                    <div className="flex-1 relative">
-                      <input
-                        type="text"
-                        value={prompt}
-                        onChange={(e) => setPrompt(e.target.value)}
-                        onKeyDown={(e) => e.key === "Enter" && handleExecute()}
-                        placeholder="Speak or type a command (e.g. 'Close my shop', 'Run a campaign', 'Send payment reminders')..."
-                        className="w-full bg-slate-950 border border-slate-800 rounded-xl px-4 py-3.5 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-brand-500 focus:ring-1 focus:ring-brand-500 transition"
-                      />
-                    </div>
-
-                    <button
-                      onClick={() => handleExecute()}
-                      disabled={isStreaming}
-                      className="h-12 px-5 rounded-xl bg-gradient-to-r from-brand-600 to-emerald-600 hover:from-brand-500 hover:to-emerald-500 font-medium text-sm text-white flex items-center space-x-2 shadow-lg shadow-brand-600/20 transition disabled:opacity-50">
-                      {isStreaming ? (
-                        <>
-                          <i className="fa-solid fa-circle-notch fa-spin"></i>
-                          <span>Running...</span>
-                        </>
-                      ) : (
-                        <>
-                          <span>Execute</span>
-                          <i className="fa-solid fa-arrow-right text-xs"></i>
-                        </>
-                      )}
-                    </button>
-                  </div>
-
-                  {/* Quick Action Chips */}
-                  <div className="flex flex-wrap items-center gap-2 mt-3 pt-3 border-t border-slate-800/80 text-xs">
-                    <span className="text-slate-500 font-medium">Quick Prompts:</span>
-                    <button
-                      onClick={() => { setPrompt("Close my shop for today."); handleExecute("Close my shop for today."); }}
-                      className="bg-slate-800 hover:bg-slate-700 text-slate-300 px-3 py-1 rounded-lg border border-slate-700/60 transition">
-                      🌙 Close my shop for today
-                    </button>
-                    <button
-                      onClick={() => { setPrompt("Run a weekend campaign for my shop."); handleExecute("Run a weekend campaign for my shop."); }}
-                      className="bg-purple-950/40 hover:bg-purple-900/50 text-purple-300 border border-purple-800/60 px-3 py-1 rounded-lg transition font-medium">
-                      🚀 Run a campaign for my shop
-                    </button>
-                    <button
-                      onClick={() => { setPrompt("Send payment reminders for overdue customer dues."); handleExecute("Send payment reminders for overdue customer dues."); }}
-                      className="bg-amber-950/40 hover:bg-amber-900/50 text-amber-300 border border-amber-800/60 px-3 py-1 rounded-lg transition font-medium">
-                      💳 Send payment reminders
-                    </button>
-                    <button
-                      onClick={() => { setPrompt("What were my sales today?"); handleExecute("What were my sales today?"); }}
-                      className="bg-slate-800 hover:bg-slate-700 text-slate-300 px-3 py-1 rounded-lg border border-slate-700/60 transition">
-                      📊 What were my sales today?
-                    </button>
-                  </div>
-                </div>
-
-                {/* TrueForge Activity Feed */}
-                <div className="bg-slate-900 border border-slate-800 rounded-2xl flex-1 flex flex-col overflow-hidden shadow-xl min-h-[500px]">
-                  <div className="border-b border-slate-800 px-5 py-3 flex items-center justify-between bg-slate-900/80">
-                    <div className="flex items-center space-x-2.5">
-                      <i className="fa-solid fa-network-wired text-indigo-400 text-sm"></i>
-                      <h2 className="font-semibold text-sm text-slate-200">TrueForge Agent Turn Stream</h2>
-                    </div>
-                    <div className="flex items-center space-x-2">
-                      <span className={`text-[11px] px-2.5 py-0.5 rounded-full font-mono font-medium border ${
-                        sessionStatus === "RUNNING" ? "bg-amber-500/10 text-amber-400 border-amber-500/30 animate-pulse" :
-                        sessionStatus === "WAITING_FOR_USER_INPUT" ? "bg-indigo-500/10 text-indigo-400 border-indigo-500/30 animate-pulse" :
-                        sessionStatus === "WAITING_APPROVAL" ? "bg-rose-500/10 text-rose-400 border-rose-500/30 animate-pulse" :
-                        sessionStatus === "COMPLETED" ? "bg-emerald-500/10 text-emerald-400 border-emerald-500/30" :
-                        "bg-slate-800 text-slate-400 border-slate-700"
-                      }`}>
-                        {sessionStatus}
+                        {isListening ? `🎙️ MIC ${micLevel}%` : isSpeaking ? "🔊 SPEAKING" : "READY"}
                       </span>
-                    </div>
-                  </div>
+                    }>
+                    <div className="space-y-4">
 
-                  <div className="p-5 flex-1 overflow-y-auto space-y-3.5 max-h-[600px]">
-                    {events.length === 0 ? (
-                      <div className="h-full flex flex-col items-center justify-center text-center p-8 text-slate-500">
-                        <div className="h-16 w-16 rounded-2xl bg-gradient-to-tr from-indigo-900/40 to-purple-900/40 border border-indigo-700/50 flex items-center justify-center text-indigo-400 mb-3 shadow-lg">
-                          <i className="fa-solid fa-microphone-lines text-3xl"></i>
-                        </div>
-                        <p className="text-sm font-semibold text-slate-200">Real-Time Voice Assistant Ready</p>
-                        <p className="text-xs text-slate-400 mt-1 max-w-sm">
-                          Speak naturally: <em>"Hi what's the status"</em>, <em>"Close my shop for today"</em>, <em>"Send payment reminders"</em>, or <em>"Run a campaign for my shop"</em>.
-                        </p>
-                      </div>
-                    ) : (
-                      events.map((evt, idx) => {
-                        if (evt.type === "turn.created") {
-                          return (
-                            <div key={idx} className="bg-slate-950/80 border border-slate-800 p-3 rounded-xl text-xs flex items-center justify-between">
-                              <span className="text-slate-400 font-mono">Turn Initialized • {evt.turn_id}</span>
-                              <span className="text-emerald-400 font-mono">intent: {evt.intent || "running"}</span>
-                            </div>
-                          );
-                        }
+                      {/* Integrated Live Voice Stage (Always visible right inside the Command Deck!) */}
+                      <div className={`rounded-lg p-4 border transition-all duration-200 ${
+                        isListening
+                          ? "bg-[rgba(184,134,11,0.08)] border-[#B8860B]"
+                          : isSpeaking
+                          ? "bg-[#F5F3F0] border-[#B8860B]/60"
+                          : "bg-[#FAFAF8] border-[#E8E4DF]"
+                      }`}>
+                        <div className="flex items-center justify-between gap-3">
+                          <div className="flex items-center space-x-3 min-w-0">
+                            <button
+                              onClick={isListening ? finishAndSendVoice : handleVoiceToggle}
+                              title="Click to Speak or Send Voice"
+                              className={`serif-focus w-12 h-12 rounded-full flex items-center justify-center shrink-0 transition-all duration-200 shadow-sm ${
+                                isListening
+                                  ? "bg-[#B8860B] text-white shadow-accent scale-105"
+                                  : isSpeaking
+                                  ? "bg-[#1A1A1A] text-[#D4A84B]"
+                                  : "bg-white text-[#B8860B] border border-[#B8860B] hover:bg-[#B8860B] hover:text-white"
+                              }`}>
+                              <i className={`fa-solid ${
+                                isListening ? "fa-paper-plane text-base" : isSpeaking ? "fa-volume-high text-base" : "fa-microphone text-base"
+                              }`}></i>
+                            </button>
 
-                        if (evt.type === "mcp.initialize") {
-                          return (
-                            <div key={idx} className="bg-indigo-950/25 border border-indigo-800/50 p-2.5 rounded-xl text-[11px] flex items-center justify-between font-mono">
-                              <span className="text-indigo-300 flex items-center space-x-2">
-                                <i className="fa-solid fa-plug-circle-check text-emerald-400"></i>
-                                <span>TrueForge MCP Gateway Initialized</span>
-                              </span>
-                              <span className="text-slate-400">business-ops • cognee-memory • n8n-cloud</span>
-                            </div>
-                          );
-                        }
-
-                        if (evt.type === "sandbox.created") {
-                          return (
-                            <div key={idx} className="bg-emerald-950/25 border border-emerald-800/50 p-2.5 rounded-xl text-[11px] flex items-center justify-between font-mono">
-                              <span className="text-emerald-300 flex items-center space-x-2">
-                                <i className="fa-solid fa-microchip text-emerald-400"></i>
-                                <span>{evt.provider || "Daytona Cloud Sandbox"} • {evt.mode || "Code Mode"}</span>
-                              </span>
-                              <span className="text-slate-400">{evt.sandbox_id}</span>
-                            </div>
-                          );
-                        }
-
-                        if (evt.type === "thread.created") {
-                          return (
-                            <div key={idx} className="bg-purple-950/30 border border-purple-700/50 p-2.5 rounded-xl text-[11px] flex items-center justify-between font-mono">
-                              <span className="text-purple-300 flex items-center space-x-2">
-                                <i className="fa-solid fa-code-branch text-purple-400"></i>
-                                <span>Spawned Subagent Thread: <strong>{evt.title}</strong></span>
-                              </span>
-                              <span className="text-amber-400 animate-pulse">running</span>
-                            </div>
-                          );
-                        }
-
-                        if (evt.type === "thread.done") {
-                          return (
-                            <div key={idx} className="bg-slate-900/90 border border-purple-800/40 p-2.5 rounded-xl text-[11px] flex items-center justify-between font-mono">
-                              <span className="text-emerald-300 flex items-center space-x-2">
-                                <i className="fa-solid fa-circle-check text-emerald-400"></i>
-                                <span>Subagent Done ({evt.title}): {evt.summary}</span>
-                              </span>
-                              <span className="text-emerald-400">completed</span>
-                            </div>
-                          );
-                        }
-
-                        if (evt.type === "model.message.delta") {
-                          return (
-                            <div key={idx} className="bg-slate-800/40 border border-slate-800 p-3.5 rounded-xl text-xs text-slate-200 leading-relaxed whitespace-pre-wrap">
-                              <div className="flex items-center justify-between mb-1.5">
-                                <div className="flex items-center space-x-2 text-indigo-400 text-[10px] font-semibold uppercase tracking-wider">
-                                  <i className="fa-solid fa-message"></i>
-                                  <span>Operator Spoken Narration</span>
-                                </div>
-                                {evt.voice_text && (
-                                  <button
-                                    onClick={() => enqueueVoiceNarration(evt.voice_text, true)}
-                                    className="text-[10px] text-slate-400 hover:text-white flex items-center space-x-1">
-                                    <i className="fa-solid fa-volume-high"></i>
-                                    <span>Replay</span>
-                                  </button>
+                            <div className="min-w-0">
+                              <div className="flex items-center space-x-2">
+                                <span className="font-semibold text-sm text-[#1A1A1A]">
+                                  {isListening
+                                    ? "Listening... Tap to Send Now"
+                                    : isSpeaking
+                                    ? "OperatorOS Speaking Out Loud"
+                                    : "Tap Microphone to Speak"}
+                                </span>
+                                {(isListening || isSpeaking) && (
+                                  <div className="voice-wave">
+                                    <span></span><span></span><span></span><span></span>
+                                  </div>
                                 )}
                               </div>
-                              {evt.content}
+                              <p className="text-xs text-[#6B6B6B] truncate">
+                                {isListening
+                                  ? voiceStatusText
+                                  : isSpeaking
+                                  ? currentSpokenLine
+                                  : "Hands-free voice & instant neural speech response"}
+                              </p>
                             </div>
-                          );
+                          </div>
+
+                          {isListening && (
+                            <SerifButton variant="primary" size="xs" onClick={finishAndSendVoice}>
+                              <span>Send</span>
+                            </SerifButton>
+                          )}
+                          {isSpeaking && (
+                            <SerifButton variant="outline" size="xs" onClick={stopSpeaking}>
+                              <span>Stop</span>
+                            </SerifButton>
+                          )}
+                        </div>
+
+                        {/* Live Mic RMS Meter when listening */}
+                        {isListening && (
+                          <div className="mt-3 w-full h-1.5 bg-[#E8E4DF] rounded-full overflow-hidden">
+                            <div
+                              className="h-full bg-[#B8860B] transition-all duration-75"
+                              style={{ width: `${Math.max(8, micLevel)}%` }}
+                            />
+                          </div>
+                        )}
+                      </div>
+
+                      {/* Sarvam AI Multilingual Mode Selector (Auto / English / Hindi / Kannada) */}
+                      <div className="flex flex-wrap items-center justify-between gap-2 bg-[#F5F3F0] px-3 py-2 rounded-md border border-[#E8E4DF]">
+                        <div className="flex items-center space-x-1.5">
+                          <i className="fa-solid fa-language text-[#B8860B] text-sm"></i>
+                          <span className="font-mono text-[11px] font-semibold text-[#1A1A1A]">
+                            Sarvam AI Voice:
+                          </span>
+                          <span className="font-mono text-[10px] px-1.5 py-0.5 rounded bg-white text-[#B8860B] border border-[#E8E4DF]">
+                            {getEffectiveLanguage() === "hi-IN" ? "🇮🇳 हिंदी" : getEffectiveLanguage() === "kn-IN" ? "🇮🇳 ಕನ್ನಡ" : "🇮🇳 English"}
+                          </span>
+                        </div>
+                        <div className="flex items-center gap-1">
+                          {[
+                            { code: "auto", label: "Auto" },
+                            { code: "en-IN", label: "EN" },
+                            { code: "hi-IN", label: "हिंदी" },
+                            { code: "kn-IN", label: "ಕನ್ನಡ" }
+                          ].map((langOpt) => (
+                            <button
+                              key={langOpt.code}
+                              type="button"
+                              onClick={() => {
+                                setPreferredLanguage(langOpt.code);
+                                preferredLanguageRef.current = langOpt.code;
+                                if (langOpt.code !== "auto") {
+                                  setDetectedLanguage(langOpt.code);
+                                  detectedLanguageRef.current = langOpt.code;
+                                }
+                              }}
+                              className={`px-2 py-0.5 rounded text-[11px] font-medium transition-all ${
+                                preferredLanguage === langOpt.code
+                                  ? "bg-[#B8860B] text-white font-semibold shadow-sm"
+                                  : "bg-white text-[#6B6B6B] hover:text-[#1A1A1A] border border-[#E8E4DF]"
+                              }`}>
+                              {langOpt.label}
+                            </button>
+                          ))}
+                        </div>
+                      </div>
+
+                      {/* Command Input + Execute Button */}
+                      <div className="space-y-2">
+                        <label htmlFor="command-input" className="small-caps text-[#6B6B6B] block">
+                          Written or Transcribed Command (English, हिंदी, or ಕನ್ನಡ)
+                        </label>
+                        <div className="flex items-stretch gap-2">
+                          <input
+                            id="command-input"
+                            type="text"
+                            value={prompt}
+                            onChange={(e) => setPrompt(e.target.value)}
+                            onKeyDown={(e) => e.key === "Enter" && handleExecute()}
+                            placeholder="Speak or type in English, हिंदी, or ಕನ್ನಡ..."
+                            className="flex-1 h-11 px-3.5 rounded-md border border-[#E8E4DF] bg-white text-[#1A1A1A] text-sm placeholder-[#6B6B6B]/60 focus:outline-none focus:border-[#B8860B] focus:ring-2 focus:ring-[#B8860B]"
+                          />
+                          <SerifButton
+                            variant="primary"
+                            size="md"
+                            onClick={() => handleExecute()}
+                            disabled={isStreaming}
+                            className="shrink-0">
+                            {isStreaming ? (
+                              <>
+                                <i className="fa-solid fa-circle-notch fa-spin mr-1.5"></i>
+                                <span>Running</span>
+                              </>
+                            ) : (
+                              <>
+                                <span>Execute</span>
+                                <i className="fa-solid fa-arrow-right ml-1.5 text-xs"></i>
+                              </>
+                            )}
+                          </SerifButton>
+                        </div>
+                      </div>
+
+                      {/* 2x2 One-Click Preset Actions Grid */}
+                      <div className="pt-2 border-t border-[#E8E4DF]">
+                        <span className="small-caps text-[#6B6B6B] block mb-2">
+                          One-Click Store Workflows
+                        </span>
+                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                          {[
+                            { icon: "fa-phone", label: "Call Supplier (CALL-E)", cmd: "Call supplier via CALL-E to place reorder for low stock items." },
+                            { icon: "fa-paper-plane", label: "Telegram Dues Reminders", cmd: "Send payment reminders for overdue customer dues." },
+                            { icon: "fa-bullhorn", label: "Weekend Promo Campaign", cmd: "Run a weekend campaign for my shop." },
+                            { icon: "fa-chart-simple", label: "Today's DB Sales Status", cmd: "What were my sales today?" }
+                          ].map((item, i) => (
+                            <button
+                              key={i}
+                              onClick={() => {
+                                setPrompt(item.cmd);
+                                handleExecute(item.cmd);
+                              }}
+                              className="serif-focus text-left px-3 py-2.5 rounded-md border border-[#E8E4DF] bg-[#FAFAF8] hover:bg-white hover:border-[#B8860B] transition-all duration-150 flex items-center space-x-2.5 group">
+                              <i className={`fa-solid ${item.icon} text-xs text-[#B8860B] shrink-0`}></i>
+                              <span className="text-xs font-medium text-[#1A1A1A] group-hover:text-[#B8860B] truncate">
+                                {item.label}
+                              </span>
+                            </button>
+                          ))}
+                        </div>
+                      </div>
+                    </div>
+                  </SerifCard>
+
+                  {/* 2. DYNAMIC APPROVAL CHECKPOINT CARD (Appears prominently when WAITING_APPROVAL) */}
+                  {sessionStatus === "WAITING_APPROVAL" && pendingApproval && (
+                    <SerifCard
+                      featured={true}
+                      label="Action Gated • Human Authorization Required"
+                      title={pendingApproval.action_title}
+                      headerRight={
+                        <span className="small-caps bg-[#B8860B] text-white px-2.5 py-0.5 rounded">
+                          Awaiting Decision
+                        </span>
+                      }>
+                      <div className="space-y-4">
+                        <div className="bg-white rounded-md p-3.5 border border-[#E8E4DF] space-y-2.5 text-xs">
+                          <div>
+                            <span className="small-caps text-[#6B6B6B] block">Operational Rationale</span>
+                            <p className="text-sm text-[#1A1A1A] mt-0.5">{pendingApproval.rationale}</p>
+                          </div>
+                          <div className="grid grid-cols-2 gap-2 pt-2 border-t border-[#E8E4DF]">
+                            <div>
+                              <span className="small-caps text-[#6B6B6B] block">Estimated Value</span>
+                              <span className="font-display text-xl font-bold text-[#B8860B]">
+                                ₹{pendingApproval.estimated_cost?.toLocaleString()}
+                              </span>
+                            </div>
+                            <div>
+                              <span className="small-caps text-[#6B6B6B] block">Execution Channel</span>
+                              <span className="font-mono text-xs text-[#1A1A1A] font-semibold">
+                                n8n Cloud Automation
+                              </span>
+                            </div>
+                          </div>
+                          <div className="pt-2 border-t border-[#E8E4DF]">
+                            <span className="small-caps text-[#6B6B6B] block">External System Effect</span>
+                            <p className="font-mono text-[11px] text-[#1A1A1A] mt-0.5">{pendingApproval.external_effect}</p>
+                          </div>
+                        </div>
+
+                        <div className="grid grid-cols-2 gap-3">
+                          <SerifButton variant="secondary" size="md" onClick={() => handleApproval("deny")}>
+                            <i className="fa-solid fa-xmark mr-1.5"></i>
+                            <span>Deny / Cancel</span>
+                          </SerifButton>
+                          <SerifButton variant="primary" size="md" onClick={() => handleApproval("allow")}>
+                            <i className="fa-solid fa-check mr-1.5"></i>
+                            <span>Approve &amp; Execute</span>
+                          </SerifButton>
+                        </div>
+
+                        <SerifButton variant="outline" size="sm" onClick={handleVoiceToggle} className="w-full">
+                          <i className="fa-solid fa-microphone text-[#B8860B] mr-2"></i>
+                          <span>{isListening ? "Listening... Say 'Approve' or 'Deny'!" : "Or Speak: Say 'Approve' or 'Deny'"}</span>
+                        </SerifButton>
+                      </div>
+                    </SerifCard>
+                  )}
+
+                  {/* 3. STORE OPERATIONS STANDING CARD */}
+                  <SerifCard
+                    label="Store Operations Checklist"
+                    title="Daily Standing & Readiness"
+                    bodyClassName="p-4 sm:p-5">
+                    <div className="divide-y divide-[#E8E4DF] text-xs">
+                      {[
+                        { label: "Live Sales & Cash Reconciled", badge: "Zero Variance", icon: "fa-check-circle" },
+                        { label: "MilkyWay Dairy Supplier Order", badge: "Cutoff 20:00", icon: "fa-clock" },
+                        { label: "Customer Dues (Priya & Vikram)", badge: "₹4,250 Overdue", icon: "fa-receipt" },
+                        { label: "Weekend Campaign Engine", badge: "142 Shoppers", icon: "fa-users" }
+                      ].map((row, idx) => (
+                        <div key={idx} className="py-2.5 flex items-center justify-between gap-2">
+                          <span className="text-[#1A1A1A] font-medium flex items-center space-x-2">
+                            <i className={`fa-solid ${row.icon} text-[#B8860B] w-4`}></i>
+                            <span>{row.label}</span>
+                          </span>
+                          <span className="font-mono text-[11px] text-[#B8860B] font-semibold bg-[#F5F3F0] px-2 py-0.5 rounded border border-[#E8E4DF]">
+                            {row.badge}
+                          </span>
+                        </div>
+                      ))}
+                    </div>
+                  </SerifCard>
+                </div>
+
+                {/* ===============================================================
+                    RIGHT COLUMN (7 COLS): LIVE EXECUTION & OUTCOME DISPLAY
+                    Sits directly side-by-side with the Command Deck!
+                   =============================================================== */}
+                <div className="lg:col-span-7 flex flex-col space-y-5">
+
+                  <SerifCard
+                    accentTop={true}
+                    elevated={true}
+                    label="Step 2 • Live Execution & Spoken Output"
+                    title="Real-Time Agent Turn Display"
+                    headerRight={
+                      <div className="flex items-center space-x-2">
+                        {activeAgentStep && (
+                          <span className="hidden sm:inline-flex items-center space-x-1.5 text-xs font-mono text-[#B8860B] bg-[rgba(184,134,11,0.08)] px-2.5 py-1 rounded border border-[#B8860B]/30">
+                            <i className="fa-solid fa-bolt text-[10px]"></i>
+                            <span className="truncate max-w-[220px]">{activeAgentStep}</span>
+                          </span>
+                        )}
+                        <span className={`small-caps px-2.5 py-1 rounded border ${
+                          sessionStatus === "RUNNING" || sessionStatus === "EXECUTING"
+                            ? "bg-[#B8860B] text-white border-[#B8860B]"
+                            : sessionStatus === "WAITING_APPROVAL"
+                            ? "bg-[#1A1A1A] text-[#D4A84B] border-[#1A1A1A]"
+                            : sessionStatus === "COMPLETED"
+                            ? "bg-[#F5F3F0] text-[#B8860B] border-[#B8860B]"
+                            : "bg-[#F5F3F0] text-[#6B6B6B] border-[#E8E4DF]"
+                        }`}>
+                          {sessionStatus}
+                        </span>
+                      </div>
+                    }
+                    bodyClassName="p-5 sm:p-6 space-y-5">
+
+                    {/* Pinned Spoken Response / Active Voice Banner at Top of Live Display */}
+                    {activeDisplayTranscript && (
+                      <GoldPullQuote
+                        compact={true}
+                        quote={activeDisplayTranscript}
+                        attribution={
+                          isListening
+                            ? "Listening to Microphone"
+                            : isSpeaking
+                            ? "OperatorOS Speaking Now"
+                            : "Latest Spoken Output"
                         }
+                        onReplay={
+                          lastSpokenEvent?.voice_text
+                            ? () => enqueueVoiceNarration(lastSpokenEvent.voice_text, true)
+                            : null
+                        }
+                      />
+                    )}
 
-                        if (evt.type === "agent.question_required") {
-                          return (
-                            <div key={idx} className="bg-indigo-950/40 border-2 border-indigo-500/60 p-4 rounded-xl text-xs space-y-3">
-                              <div className="flex items-center space-x-2 text-indigo-400 font-bold text-sm">
-                                <i className="fa-solid fa-circle-question"></i>
-                                <span>{evt.question}</span>
+                    {/* Verified Outcome Summary Banner when COMPLETED */}
+                    {sessionStatus === "COMPLETED" && (
+                      <div className="rounded-lg p-4 bg-[rgba(184,134,11,0.08)] border border-[#B8860B] flex flex-wrap items-center justify-between gap-4">
+                        <div className="flex items-center space-x-3">
+                          <div className="w-9 h-9 rounded-full bg-[#B8860B] text-white flex items-center justify-center shrink-0">
+                            <i className="fa-solid fa-check"></i>
+                          </div>
+                          <div>
+                            <h3 className="font-display font-semibold text-base text-[#1A1A1A]">
+                              Action Executed &amp; Verified in SQLite + n8n Cloud
+                            </h3>
+                            <p className="text-xs text-[#6B6B6B] font-mono">
+                              Safe Drop: ₹{safeDropAmt.toLocaleString()} • Float Retained: ₹{targetFloat.toLocaleString()}
+                            </p>
+                          </div>
+                        </div>
+                        <SerifButton
+                          variant="outline"
+                          size="xs"
+                          onClick={() => {
+                            setActiveTab("spreadsheet");
+                            fetchSpreadsheet();
+                          }}>
+                          <span>View Ledger Row →</span>
+                        </SerifButton>
+                      </div>
+                    )}
+
+                    {/* Live Event Stream Container */}
+                    <div className="border border-[#E8E4DF] rounded-lg bg-[#FAFAF8] p-4 max-h-[460px] overflow-y-auto custom-scroll space-y-3">
+                      {events.length === 0 ? (
+                        <div className="py-12 px-4 text-center space-y-3">
+                          <div className="w-12 h-12 rounded-full bg-white border border-[#E8E4DF] text-[#B8860B] flex items-center justify-center mx-auto shadow-sm">
+                            <i className="fa-solid fa-wand-magic-sparkles text-lg"></i>
+                          </div>
+                          <h3 className="font-display text-lg font-semibold text-[#1A1A1A]">
+                            Live Execution Display Ready
+                          </h3>
+                          <p className="text-xs text-[#6B6B6B] max-w-md mx-auto leading-relaxed">
+                            Click <strong>Execute</strong> or tap any workflow on the left. Every TrueForge subagent thread, Daytona sandbox calculation, MCP tool call, and approval checkpoint will stream here in real time.
+                          </p>
+                        </div>
+                      ) : (
+                        events.map((evt, idx) => {
+                          if (evt.type === "turn.created") {
+                            return (
+                              <div key={idx} className="bg-white border border-[#E8E4DF] px-3.5 py-2 rounded-md text-xs font-mono flex items-center justify-between">
+                                <span className="text-[#6B6B6B]">Turn Initialized • {evt.turn_id}</span>
+                                <span className="text-[#B8860B] font-semibold">intent: {evt.intent || "running"}</span>
                               </div>
-                              <p className="text-slate-300 text-xs">OperatorOS is asking you questions based on your store profile and inventory surplus:</p>
+                            );
+                          }
 
-                              <div className="space-y-2">
-                                <span className="text-[10px] uppercase font-bold text-slate-400 tracking-wider">1. Select Target Channel</span>
+                          if (evt.type === "mcp.initialize") {
+                            return (
+                              <div key={idx} className="bg-white border border-[#E8E4DF] px-3.5 py-2 rounded-md text-xs font-mono flex flex-wrap items-center justify-between gap-2">
+                                <span className="text-[#1A1A1A] font-medium">
+                                  <i className="fa-solid fa-plug-circle-check text-[#B8860B] mr-2"></i>
+                                  TrueForge MCP Gateway Initialized
+                                </span>
+                                <span className="text-[#6B6B6B] text-[11px]">business-ops • cognee-memory • n8n-cloud</span>
+                              </div>
+                            );
+                          }
+
+                          if (evt.type === "sandbox.created") {
+                            return (
+                              <div key={idx} className="bg-[rgba(184,134,11,0.08)] border border-[#B8860B]/40 px-3.5 py-2 rounded-md text-xs font-mono flex items-center justify-between">
+                                <span className="text-[#1A1A1A] font-medium">
+                                  <i className="fa-solid fa-microchip text-[#B8860B] mr-2"></i>
+                                  {evt.provider || "Daytona Cloud Sandbox"} • {evt.mode || "Code Mode"}
+                                </span>
+                                <span className="text-[#B8860B]">{evt.sandbox_id}</span>
+                              </div>
+                            );
+                          }
+
+                          if (evt.type === "thread.created") {
+                            return (
+                              <div key={idx} className="bg-white border-l-4 border-l-[#B8860B] border border-[#E8E4DF] px-3.5 py-2 rounded-md text-xs font-mono flex items-center justify-between">
+                                <span className="text-[#1A1A1A]">
+                                  <i className="fa-solid fa-code-branch text-[#B8860B] mr-2"></i>
+                                  Subagent Thread: <strong>{evt.title}</strong>
+                                </span>
+                                <span className="text-[#B8860B] uppercase text-[11px]">running</span>
+                              </div>
+                            );
+                          }
+
+                          if (evt.type === "thread.done") {
+                            return (
+                              <div key={idx} className="bg-white border border-[#E8E4DF] px-3.5 py-2 rounded-md text-xs font-mono flex items-center justify-between">
+                                <span className="text-[#1A1A1A]">
+                                  <i className="fa-solid fa-circle-check text-[#B8860B] mr-2"></i>
+                                  <strong>{evt.title}:</strong> {evt.summary}
+                                </span>
+                                <span className="text-[#6B6B6B] text-[11px]">done</span>
+                              </div>
+                            );
+                          }
+
+                          if (evt.type === "model.message.delta") {
+                            return (
+                              <div key={idx} className="bg-white border border-[#E8E4DF] border-l-4 border-l-[#1A1A1A] p-3.5 rounded-md text-xs space-y-1.5 shadow-sm">
+                                <div className="flex items-center justify-between">
+                                  <span className="small-caps text-[#1A1A1A]">
+                                    <i className="fa-solid fa-message text-[#B8860B] mr-1.5"></i>
+                                    Operator Spoken Narration
+                                  </span>
+                                  {evt.voice_text && (
+                                    <button
+                                      onClick={() => enqueueVoiceNarration(evt.voice_text, true)}
+                                      className="text-[11px] font-mono text-[#B8860B] hover:underline">
+                                      <i className="fa-solid fa-volume-high mr-1"></i>Replay
+                                    </button>
+                                  )}
+                                </div>
+                                <p className="text-sm text-[#1A1A1A] leading-relaxed whitespace-pre-wrap">{evt.content}</p>
+                              </div>
+                            );
+                          }
+
+                          if (evt.type === "agent.question_required") {
+                            return (
+                              <div key={idx} className="bg-white border-2 border-[#B8860B] p-4 rounded-lg space-y-3 shadow-sm">
+                                <div className="flex items-center justify-between">
+                                  <span className="small-caps text-[#B8860B]">Interactive Question</span>
+                                  <span className="font-mono text-[10px] bg-[#B8860B] text-white px-2 py-0.5 rounded">Select Option</span>
+                                </div>
+                                <p className="font-display font-semibold text-base text-[#1A1A1A]">{evt.question}</p>
                                 <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
                                   {evt.channel_options?.map((opt) => (
                                     <button
                                       key={opt.id}
                                       onClick={() => handleInteractiveResponse(`${opt.label} with 15% discount`)}
-                                      className="p-2.5 rounded-lg bg-slate-900 hover:bg-indigo-900/50 border border-slate-700 hover:border-indigo-500 text-left transition">
-                                      <p className="font-semibold text-white text-xs">{opt.label}</p>
-                                      <p className="text-[10px] text-emerald-400 mt-0.5">{opt.badge}</p>
+                                      className="serif-focus p-3 rounded-md bg-[#FAFAF8] border border-[#E8E4DF] hover:border-[#B8860B] text-left transition-all">
+                                      <p className="font-semibold text-xs text-[#1A1A1A]">{opt.label}</p>
+                                      <p className="font-mono text-[10px] text-[#B8860B] mt-0.5">{opt.badge}</p>
                                     </button>
                                   ))}
                                 </div>
                               </div>
+                            );
+                          }
 
-                              <div className="space-y-2 pt-2 border-t border-slate-800">
-                                <span className="text-[10px] uppercase font-bold text-slate-400 tracking-wider">2. Or Speak Your Choice Directly</span>
-                                <button
-                                  onClick={startListeningSession}
-                                  className="w-full py-2 bg-gradient-to-r from-indigo-600 to-purple-600 hover:from-indigo-500 hover:to-purple-500 text-white rounded-lg font-semibold flex items-center justify-center space-x-2 shadow-lg">
-                                  <i className="fa-solid fa-microphone"></i>
-                                  <span>Tap to Speak Your Answer (e.g. "Run WhatsApp with 15% discount")</span>
-                                </button>
+                          if (evt.type === "tool.call") {
+                            return (
+                              <div key={idx} className="bg-white border border-[#E8E4DF] p-3 rounded-md text-xs space-y-1.5">
+                                <div className="flex items-center justify-between font-mono">
+                                  <span className="text-[#1A1A1A] font-semibold">
+                                    <i className="fa-solid fa-wrench text-[#B8860B] mr-1.5 text-[10px]"></i>
+                                    tool: {evt.tool_name}
+                                  </span>
+                                  <span className="text-[10px] text-[#6B6B6B]">{evt.id}</span>
+                                </div>
+                                {evt.arguments && (
+                                  <pre className="bg-[#F5F3F0] p-2.5 rounded text-[11px] text-[#1A1A1A] overflow-x-auto border border-[#E8E4DF]">
+                                    {JSON.stringify(evt.arguments, null, 2)}
+                                  </pre>
+                                )}
                               </div>
-                            </div>
-                          );
-                        }
+                            );
+                          }
 
-                        if (evt.type === "tool.call") {
-                          return (
-                            <div key={idx} className="bg-indigo-950/30 border border-indigo-900/50 p-3 rounded-xl text-xs space-y-1">
-                              <div className="flex items-center justify-between">
-                                <span className="font-mono text-indigo-400 font-medium flex items-center space-x-2">
-                                  <i className="fa-solid fa-wrench text-[10px]"></i>
-                                  <span>tool: {evt.tool_name}</span>
-                                </span>
-                                <span className="text-[10px] text-slate-500 font-mono">{evt.id}</span>
-                              </div>
-                              {evt.arguments && (
-                                <pre className="bg-slate-950/70 p-2 rounded text-[11px] text-slate-300 overflow-x-auto border border-slate-800/50">
-                                  {JSON.stringify(evt.arguments, null, 2)}
-                                </pre>
-                              )}
-                            </div>
-                          );
-                        }
-
-                        if (evt.type === "tool.response") {
-                          const isSandbox = evt.content?.sandbox_executed;
-                          return (
-                            <div key={idx} className="bg-slate-950/70 border border-slate-800/90 p-3 rounded-xl text-xs space-y-1.5">
-                              <div className="flex items-center justify-between text-[11px] text-slate-400">
-                                <span className="font-mono text-emerald-400 flex items-center space-x-1.5">
-                                  <i className="fa-solid fa-check text-[10px]"></i>
-                                  <span>response: {evt.tool_call_id}</span>
-                                </span>
-                                {isSandbox && <span className="bg-indigo-500/20 text-indigo-300 px-2 py-0.5 rounded text-[10px]">TrueForge Sandbox ({evt.content.execution_time_ms}ms)</span>}
-                              </div>
-                              {isSandbox ? (
-                                <div className="space-y-1">
-                                  <div className="text-[10px] text-slate-400 font-mono">Sandbox Python Calculation Output:</div>
-                                  <pre className="bg-slate-900 p-2.5 rounded text-[11px] text-emerald-400 font-mono overflow-x-auto border border-slate-800">
+                          if (evt.type === "tool.response") {
+                            const isSandbox = evt.content?.sandbox_executed;
+                            return (
+                              <div key={idx} className="bg-white border border-[#E8E4DF] p-3 rounded-md text-xs space-y-1.5">
+                                <div className="flex items-center justify-between font-mono">
+                                  <span className="text-[#B8860B] font-semibold">
+                                    <i className="fa-solid fa-check mr-1.5 text-[10px]"></i>
+                                    response: {evt.tool_call_id}
+                                  </span>
+                                  {isSandbox && (
+                                    <span className="bg-[#F5F3F0] text-[#B8860B] px-2 py-0.5 rounded text-[10px] border border-[#E8E4DF]">
+                                      TrueForge Sandbox ({evt.content.execution_time_ms}ms)
+                                    </span>
+                                  )}
+                                </div>
+                                {isSandbox ? (
+                                  <pre className="bg-[#1A1A1A] text-[#FAFAF8] p-2.5 rounded text-[11px] font-mono overflow-x-auto">
                                     {evt.content.stdout}
                                   </pre>
-                                </div>
-                              ) : (
-                                <pre className="bg-slate-900/60 p-2.5 rounded text-[11px] text-slate-300 font-mono overflow-x-auto border border-slate-800/50 max-h-36">
-                                  {JSON.stringify(evt.content, null, 2)}
-                                </pre>
-                              )}
-                            </div>
-                          );
-                        }
-
-                        if (evt.type === "tool.approval_required") {
-                          return (
-                            <div key={idx} className="bg-rose-950/40 border-2 border-rose-500 p-3.5 rounded-xl text-xs space-y-2 animate-pulse">
-                              <div className="flex items-center justify-between text-rose-400 font-semibold">
-                                <span className="flex items-center space-x-2">
-                                  <i className="fa-solid fa-hand text-sm"></i>
-                                  <span>TrueForge Human Approval Boundary</span>
-                                </span>
-                                <span className="text-[10px] font-mono bg-rose-500/20 px-2 py-0.5 rounded text-rose-300">Approval Required</span>
+                                ) : (
+                                  <pre className="bg-[#FAFAF8] p-2.5 rounded text-[11px] text-[#6B6B6B] font-mono overflow-x-auto border border-[#E8E4DF] max-h-32">
+                                    {JSON.stringify(evt.content, null, 2)}
+                                  </pre>
+                                )}
                               </div>
-                              <p className="text-slate-200 text-xs font-medium">
-                                Spoken Out Loud: <em>"{evt.voice_text}"</em>
-                              </p>
-                              <p className="text-slate-400 text-[11px]">
-                                Say <strong>"Approve"</strong> or <strong>"Deny"</strong> into your mic, or use the card on the right!
-                              </p>
-                            </div>
-                          );
-                        }
+                            );
+                          }
 
-                        return null;
-                      })
-                    )}
-                    <div ref={eventEndRef} />
-                  </div>
+                          if (evt.type === "tool.approval_required") {
+                            return (
+                              <div key={idx} className="bg-[rgba(184,134,11,0.08)] border-2 border-[#B8860B] p-4 rounded-lg text-xs space-y-2.5">
+                                <div className="flex items-center justify-between">
+                                  <span className="small-caps text-[#B8860B] font-bold">
+                                    <i className="fa-solid fa-hand mr-1.5"></i>
+                                    Human Approval Checkpoint
+                                  </span>
+                                  <span className="font-mono text-[10px] bg-[#B8860B] text-white px-2 py-0.5 rounded">
+                                    Approval Required
+                                  </span>
+                                </div>
+                                <p className="font-display italic text-sm text-[#1A1A1A]">
+                                  &ldquo;{evt.voice_text}&rdquo;
+                                </p>
+                                {/* Direct Inline Approve/Deny buttons right inside the stream too! */}
+                                {sessionStatus === "WAITING_APPROVAL" && (
+                                  <div className="flex items-center gap-2 pt-1">
+                                    <SerifButton variant="primary" size="xs" onClick={() => handleApproval("allow")}>
+                                      <i className="fa-solid fa-check mr-1"></i>Approve &amp; Execute
+                                    </SerifButton>
+                                    <SerifButton variant="secondary" size="xs" onClick={() => handleApproval("deny")}>
+                                      <i className="fa-solid fa-xmark mr-1"></i>Deny
+                                    </SerifButton>
+                                  </div>
+                                )}
+                              </div>
+                            );
+                          }
+
+                          return null;
+                        })
+                      )}
+                      <div ref={eventEndRef} />
+                    </div>
+
+                    {/* Live Recent Spreadsheet Feed (Side-by-Side Proof of Execution) */}
+                    <div className="pt-2 border-t border-[#E8E4DF]">
+                      <div className="flex items-center justify-between mb-2">
+                        <span className="small-caps text-[#6B6B6B]">
+                          Latest Synced Spreadsheet Rows ({spreadsheetRows.length} Total)
+                        </span>
+                        <button
+                          onClick={() => { setActiveTab("spreadsheet"); fetchSpreadsheet(); }}
+                          className="text-xs font-mono text-[#B8860B] hover:underline">
+                          Open Full Spreadsheet →
+                        </button>
+                      </div>
+                      <div className="border border-[#E8E4DF] rounded-md bg-white overflow-x-auto">
+                        <table className="w-full text-left text-xs border-collapse">
+                          <thead>
+                            <tr className="bg-[#F5F3F0] border-b border-[#E8E4DF] font-mono text-[10px] uppercase text-[#6B6B6B]">
+                              <th className="py-1.5 px-2.5">Time</th>
+                              <th className="py-1.5 px-2.5">Branch</th>
+                              <th className="py-1.5 px-2.5">Target</th>
+                              <th className="py-1.5 px-2.5 text-right">Amount</th>
+                              <th className="py-1.5 px-2.5">Status</th>
+                            </tr>
+                          </thead>
+                          <tbody className="divide-y divide-[#E8E4DF] font-mono text-[11px]">
+                            {spreadsheetRows.slice(0, 3).map((row, idx) => {
+                              const branch = row.Branch_Executed || row.Action_Type || "ACTION";
+                              return (
+                                <tr key={idx} className="hover:bg-[#FAFAF8]">
+                                  <td className="py-1.5 px-2.5 text-[#6B6B6B]">
+                                    {row.Timestamp ? new Date(row.Timestamp).toLocaleTimeString() : "—"}
+                                  </td>
+                                  <td className="py-1.5 px-2.5 font-semibold text-[#B8860B]">{branch}</td>
+                                  <td className="py-1.5 px-2.5 font-sans text-[#1A1A1A] truncate max-w-[160px]">
+                                    {row.Counterparty || row.Target_Recipient}
+                                  </td>
+                                  <td className="py-1.5 px-2.5 text-right font-semibold text-[#1A1A1A]">
+                                    ₹{Number(row.Amount_INR || 0).toLocaleString()}
+                                  </td>
+                                  <td className="py-1.5 px-2.5 text-[#6B6B6B]">
+                                    {row.External_Status || row.Status}
+                                  </td>
+                                </tr>
+                              );
+                            })}
+                          </tbody>
+                        </table>
+                      </div>
+                    </div>
+                  </SerifCard>
                 </div>
-              </div>
+              </main>
 
-              {/* Right Column: Approval Checkpoint & Actions (5 cols) */}
-              <div className="lg:col-span-5 flex flex-col space-y-4">
-                {/* 1. Approval Checkpoint Card */}
-                {sessionStatus === "WAITING_APPROVAL" && pendingApproval ? (
-                  <div className="bg-gradient-to-b from-rose-950/40 to-slate-900 border-2 border-rose-500 rounded-2xl p-5 shadow-2xl relative overflow-hidden">
-                    <div className="absolute top-0 right-0 bg-rose-500 text-white font-bold text-[10px] px-3 py-1 rounded-bl-xl tracking-wider uppercase">
-                      Action Gated
-                    </div>
-
-                    <div className="flex items-center space-x-3 mb-4">
-                      <div className="h-10 w-10 rounded-xl bg-rose-500/20 text-rose-400 flex items-center justify-center border border-rose-500/40">
-                        <i className="fa-solid fa-shield-halved text-lg"></i>
-                      </div>
-                      <div>
-                        <h3 className="font-bold text-white text-base leading-snug">{pendingApproval.action_title}</h3>
-                        <p className="text-xs text-rose-400 font-mono">Spoken Approval Request Active</p>
-                      </div>
-                    </div>
-
-                    <div className="space-y-3 text-xs bg-slate-950/80 p-3.5 rounded-xl border border-slate-800 mb-5">
-                      <div>
-                        <span className="text-slate-500 block text-[10px] uppercase font-bold tracking-wider">Operational Rationale</span>
-                        <p className="text-slate-200 mt-0.5">{pendingApproval.rationale}</p>
-                      </div>
-
-                      <div className="grid grid-cols-2 gap-2 pt-2 border-t border-slate-800">
-                        <div>
-                          <span className="text-slate-500 block text-[10px] uppercase font-bold">Estimated Cost / Value</span>
-                          <span className="text-emerald-400 font-bold text-sm">₹{pendingApproval.estimated_cost?.toLocaleString()}</span>
-                        </div>
-                        <div>
-                          <span className="text-slate-500 block text-[10px] uppercase font-bold">Execution Channel</span>
-                          <span className="text-amber-400 font-bold text-xs">n8n Cloud Automation</span>
-                        </div>
-                      </div>
-
-                      <div className="pt-2 border-t border-slate-800">
-                        <span className="text-slate-500 block text-[10px] uppercase font-bold tracking-wider">External Mutation Effect</span>
-                        <p className="text-amber-300 font-mono text-[11px] mt-0.5">{pendingApproval.external_effect}</p>
-                      </div>
-                    </div>
-
-                    {/* Approve / Deny Buttons + Hands-Free Voice Cue */}
-                    <div className="grid grid-cols-2 gap-3 mb-3">
-                      <button
-                        onClick={() => handleApproval("deny")}
-                        className="py-3 px-4 rounded-xl bg-slate-800 hover:bg-slate-700 text-rose-400 font-medium text-xs border border-rose-900/50 flex items-center justify-center space-x-2 transition">
-                        <i className="fa-solid fa-xmark"></i>
-                        <span>Deny / Cancel</span>
-                      </button>
-                      <button
-                        onClick={() => handleApproval("allow")}
-                        className="py-3 px-4 rounded-xl bg-gradient-to-r from-emerald-600 to-brand-600 hover:from-emerald-500 hover:to-brand-500 text-white font-bold text-xs shadow-lg shadow-emerald-600/30 flex items-center justify-center space-x-2 transition">
-                        <i className="fa-solid fa-check"></i>
-                        <span>Approve & Execute</span>
-                      </button>
-                    </div>
-
-                    <button
-                      onClick={handleVoiceToggle}
-                      className="w-full py-2.5 px-3 rounded-xl bg-rose-950/60 hover:bg-rose-900/60 border border-rose-600/60 text-rose-200 text-xs font-semibold flex items-center justify-center space-x-2 transition animate-pulse">
-                      <i className="fa-solid fa-microphone"></i>
-                      <span>{isListening ? "Listening... Say 'Approve' or 'Deny' Now!" : "Or Speak: Say 'Approve' or 'Deny'"}</span>
-                    </button>
+            ) : activeTab === "spreadsheet" ? (
+              /* =================================================================
+                 TAB 2: LIVE SPREADSHEET LEDGER
+                 ================================================================= */
+              <SerifCard
+                accentTop={true}
+                label="CSV & Google Sheets Sync"
+                title="Live Store Operations Spreadsheet Ledger"
+                subtitle="Every approved n8n branch action (PURCHASE_ORDER, PAYMENT_REMINDER, CAMPAIGN_BROADCAST) and live sale is logged here."
+                headerRight={
+                  <div className="flex flex-wrap items-center gap-2">
+                    <SerifButton variant="secondary" size="xs" onClick={() => recordLiveSale(1250, "UPI")}>
+                      <i className="fa-solid fa-plus mr-1.5"></i>
+                      <span>Record +₹1,250 Sale Row</span>
+                    </SerifButton>
+                    <a
+                      href="/api/spreadsheet/download"
+                      download="operator_ledger_spreadsheet.csv"
+                      className="serif-focus min-h-[34px] px-3.5 py-1 rounded-md bg-[#B8860B] hover:bg-[#D4A84B] text-white text-xs font-semibold inline-flex items-center">
+                      <i className="fa-solid fa-file-csv mr-1.5"></i>
+                      <span>Download .CSV</span>
+                    </a>
+                    <SerifButton variant="outline" size="xs" onClick={fetchSpreadsheet}>
+                      <i className="fa-solid fa-arrows-rotate mr-1"></i>
+                      <span>Refresh</span>
+                    </SerifButton>
                   </div>
-                ) : null}
-
-                {/* 2. Verified Outcome Card */}
-                {sessionStatus === "COMPLETED" && (
-                  <div className="bg-gradient-to-b from-emerald-950/30 to-slate-900 border border-emerald-500/40 rounded-2xl p-5 shadow-2xl space-y-4">
-                    <div className="flex items-center justify-between">
-                      <div className="flex items-center space-x-3">
-                        <div className="h-10 w-10 rounded-xl bg-emerald-500/20 text-emerald-400 flex items-center justify-center border border-emerald-500/30">
-                          <i className="fa-solid fa-circle-check text-lg"></i>
-                        </div>
-                        <div>
-                          <h3 className="font-bold text-white text-sm">Action Executed & Verified</h3>
-                          <p className="text-xs text-emerald-400 font-mono">Status: VERIFIED (n8n Cloud + DB Readback)</p>
-                        </div>
-                      </div>
-                      <button
-                        onClick={() => {
-                          const lastMsg = events.filter(e => e.voice_text).pop();
-                          if (lastMsg) enqueueVoiceNarration(lastMsg.voice_text, true);
-                        }}
-                        title="Replay Spoken Summary"
-                        className="h-8 px-3 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 flex items-center space-x-1.5 text-xs">
-                        <i className="fa-solid fa-volume-high text-emerald-400"></i>
-                        <span>Replay</span>
-                      </button>
-                    </div>
-
-                    <div className="bg-slate-950/80 p-3.5 rounded-xl border border-slate-800 text-xs space-y-2">
-                      <div className="flex justify-between items-center pb-2 border-b border-slate-800">
-                        <span className="text-slate-400 font-medium">Safe Deposit Recommended:</span>
-                        <span className="text-emerald-400 font-bold">₹9,850.00</span>
-                      </div>
-                      <div className="flex justify-between items-center pb-2 border-b border-slate-800">
-                        <span className="text-slate-400 font-medium">Morning Float Retained:</span>
-                        <span className="text-white font-mono">₹5,000.00</span>
-                      </div>
-                      <div className="flex justify-between items-center pb-2 border-b border-slate-800">
-                        <span className="text-slate-400 font-medium">Orders / Campaign Status:</span>
-                        <span className="text-indigo-400 font-mono font-medium">Dispatched via n8n Cloud</span>
-                      </div>
-                    </div>
-                  </div>
-                )}
-
-                {/* 3. Shop Health & Capabilities Checklist */}
-                <div className="bg-slate-900 border border-slate-800 rounded-2xl p-5 shadow-xl flex-1 flex flex-col justify-between">
-                  <div>
-                    <h3 className="font-semibold text-sm text-slate-200 mb-3 flex items-center space-x-2">
-                      <i className="fa-solid fa-clipboard-check text-brand-500"></i>
-                      <span>Store Operations Checklist</span>
-                    </h3>
-                    <div className="space-y-2.5 text-xs">
-                      <div className="flex items-center justify-between p-2 rounded-lg bg-slate-950/60 border border-slate-800">
-                        <span className="text-slate-300">Live Sales & Cash Reconciled</span>
-                        <span className="text-emerald-400 font-medium"><i className="fa-solid fa-check mr-1"></i>Zero Variance</span>
-                      </div>
-                      <div className="flex items-center justify-between p-2 rounded-lg bg-slate-950/60 border border-slate-800">
-                        <span className="text-slate-300">MilkyWay Supplier Order</span>
-                        <span className="text-amber-400 font-medium">Cutoff 20:00 (Today)</span>
-                      </div>
-                      <div className="flex items-center justify-between p-2 rounded-lg bg-slate-950/60 border border-slate-800">
-                        <span className="text-slate-300">Customer Dues (Priya & Vikram)</span>
-                        <span className="text-indigo-400 font-medium">₹4,250 Overdue</span>
-                      </div>
-                      <div className="flex items-center justify-between p-2 rounded-lg bg-slate-950/60 border border-slate-800">
-                        <span className="text-slate-300">Weekend Campaign Engine</span>
-                        <span className="text-purple-400 font-medium">142 WhatsApp Shoppers</span>
-                      </div>
-                    </div>
-                  </div>
-
-                  <div className="pt-4 mt-4 border-t border-slate-800/80 text-[11px] text-slate-500 flex items-center justify-between">
-                    <span>TrueForge × Polaris Hackathon</span>
-                    <span className="font-mono">Instant Voice Conversational AI</span>
-                  </div>
-                </div>
-              </div>
-            </main>
-          ) : (
-            /* Audit Log Tab */
-            <div className="flex-1 p-6 max-w-7xl mx-auto w-full">
-              <div className="bg-slate-900 border border-slate-800 rounded-2xl p-5 shadow-xl">
-                <div className="flex items-center justify-between mb-4">
-                  <h2 className="font-bold text-white text-base flex items-center space-x-2">
-                    <i className="fa-solid fa-fingerprint text-indigo-400"></i>
-                    <span>Persistent Audit Trail & Immutable Ledger</span>
-                  </h2>
-                  <button onClick={fetchAudit} className="text-xs bg-slate-800 hover:bg-slate-700 text-slate-300 px-3 py-1.5 rounded-lg border border-slate-700 transition">
-                    <i className="fa-solid fa-arrows-rotate mr-1.5"></i>Refresh
-                  </button>
-                </div>
-
-                <div className="overflow-x-auto">
-                  <table className="w-full text-left text-xs">
-                    <thead className="bg-slate-950/60 text-slate-400 uppercase text-[10px] tracking-wider font-semibold border-b border-slate-800">
-                      <tr>
-                        <th className="py-2.5 px-3">Time</th>
-                        <th className="py-2.5 px-3">Source</th>
-                        <th className="py-2.5 px-3">Event Type</th>
-                        <th className="py-2.5 px-3">Summary</th>
-                        <th className="py-2.5 px-3">Details</th>
+                }>
+                <div className="overflow-x-auto border border-[#E8E4DF] rounded-md">
+                  <table className="w-full text-left border-collapse text-xs">
+                    <thead>
+                      <tr className="border-b border-[#E8E4DF] bg-[#F5F3F0] small-caps text-[#6B6B6B]">
+                        <th className="py-3 px-3.5">Timestamp</th>
+                        <th className="py-3 px-3.5">Action Branch</th>
+                        <th className="py-3 px-3.5">Target / Recipient</th>
+                        <th className="py-3 px-3.5">Summary</th>
+                        <th className="py-3 px-3.5 text-right">Amount (INR)</th>
+                        <th className="py-3 px-3.5">Channel</th>
+                        <th className="py-3 px-3.5">Status</th>
+                        <th className="py-3 px-3.5">Ref ID</th>
                       </tr>
                     </thead>
-                    <tbody className="divide-y divide-slate-800/60 font-mono text-slate-300">
-                      {auditLogs.map((log) => (
-                        <tr key={log.id} className="hover:bg-slate-800/30">
-                          <td className="py-2.5 px-3 text-slate-500 text-[11px]">{new Date(log.timestamp).toLocaleTimeString()}</td>
-                          <td className="py-2.5 px-3">
-                            <span className="bg-slate-800 text-indigo-400 px-2 py-0.5 rounded text-[10px]">{log.source}</span>
+                    <tbody className="divide-y divide-[#E8E4DF] font-mono">
+                      {spreadsheetRows.length === 0 ? (
+                        <tr>
+                          <td colSpan="8" className="py-10 text-center font-sans text-sm text-[#6B6B6B]">
+                            No spreadsheet rows logged yet. Execute a Supplier Call, Payment Reminder, Campaign, or click &ldquo;+₹1,250 Sale Row&rdquo;.
                           </td>
-                          <td className="py-2.5 px-3 text-amber-400">{log.event_type}</td>
-                          <td className="py-2.5 px-3 font-sans text-slate-200">{log.summary}</td>
-                          <td className="py-2.5 px-3 text-[10px] text-slate-400 max-w-xs truncate">{JSON.stringify(log.details)}</td>
+                        </tr>
+                      ) : (
+                        spreadsheetRows.map((row, idx) => {
+                          const branch = row.Branch_Executed || row.Action_Type || "ACTION";
+                          return (
+                            <tr key={idx} className="hover:bg-[#F5F3F0]/50">
+                              <td className="py-2.5 px-3.5 text-[#6B6B6B]">
+                                {row.Timestamp ? new Date(row.Timestamp).toLocaleTimeString() : "-"}
+                              </td>
+                              <td className="py-2.5 px-3.5">
+                                <span className="px-2 py-0.5 rounded text-[10px] font-semibold bg-[rgba(184,134,11,0.1)] text-[#B8860B] border border-[#B8860B]/30">
+                                  {branch}
+                                </span>
+                              </td>
+                              <td className="py-2.5 px-3.5 font-sans font-semibold text-[#1A1A1A]">
+                                {row.Counterparty || row.Target_Recipient}
+                              </td>
+                              <td className="py-2.5 px-3.5 font-sans text-[#6B6B6B] max-w-md">
+                                {row.Details || row.Items_Or_Summary}
+                              </td>
+                              <td className="py-2.5 px-3.5 font-bold text-[#1A1A1A] text-right">
+                                ₹{Number(row.Amount_INR || 0).toLocaleString()}
+                              </td>
+                              <td className="py-2.5 px-3.5 text-[#6B6B6B]">
+                                {row.Phone || row.Channel || "-"}
+                              </td>
+                              <td className="py-2.5 px-3.5 text-[#B8860B] font-semibold">
+                                {row.External_Status || row.Status}
+                              </td>
+                              <td className="py-2.5 px-3.5 text-[#6B6B6B] text-[10px]">
+                                {row.Reference_No || row.External_Ref_ID}
+                              </td>
+                            </tr>
+                          );
+                        })
+                      )}
+                    </tbody>
+                  </table>
+                </div>
+              </SerifCard>
+
+            ) : activeTab === "integrations" ? (
+              /* =================================================================
+                 TAB 3: N8N MULTI-BRANCH + CALL-E + TELEGRAM SETUP
+                 ================================================================= */
+              <div className="space-y-6">
+                <SerifCard
+                  accentTop={true}
+                  label="Multi-Branch Switch Router"
+                  title="n8n Cloud Workflow & Direct Integrations"
+                  subtitle={`Webhook: ${integrationConfig.n8n_webhook_url || "https://sufiyan799.app.n8n.cloud/webhook/execute-business-action"}`}
+                  headerRight={
+                    <a
+                      href="/api/n8n/workflow-json"
+                      download="operator_os_n8n_cloud_import.json"
+                      className="serif-focus min-h-[36px] px-4 py-1.5 rounded-md bg-[#B8860B] hover:bg-[#D4A84B] text-white text-xs font-semibold inline-flex items-center">
+                      <i className="fa-solid fa-download mr-1.5"></i>
+                      <span>Download Multi-Branch n8n JSON</span>
+                    </a>
+                  }>
+                  <div className="grid grid-cols-1 md:grid-cols-3 gap-4 text-xs">
+                    <div className="p-4 rounded-lg bg-[#FAFAF8] border border-[#E8E4DF] space-y-2">
+                      <div className="flex items-center justify-between font-mono font-semibold text-[#B8860B]">
+                        <span>Branch 0: PURCHASE_ORDER</span>
+                        <i className="fa-solid fa-phone-volume"></i>
+                      </div>
+                      <p className="text-[#1A1A1A]">Triggered when closing shop or ordering low stock.</p>
+                      <ul className="text-[#6B6B6B] space-y-1 list-disc list-inside">
+                        <li><strong>CALL-E Voice Call</strong>: Calls supplier via API and dictates reorder items.</li>
+                        <li><strong>Spreadsheet</strong>: Appends PO row to Google Sheets &amp; CSV.</li>
+                      </ul>
+                    </div>
+
+                    <div className="p-4 rounded-lg bg-[#FAFAF8] border border-[#E8E4DF] space-y-2">
+                      <div className="flex items-center justify-between font-mono font-semibold text-[#B8860B]">
+                        <span>Branch 1: PAYMENT_REMINDER</span>
+                        <i className="fa-brands fa-telegram"></i>
+                      </div>
+                      <p className="text-[#1A1A1A]">Triggered when sending overdue customer reminders.</p>
+                      <ul className="text-[#6B6B6B] space-y-1 list-disc list-inside">
+                        <li><strong>Telegram Bot API</strong>: Sends UPI link &amp; customer breakdown.</li>
+                        <li><strong>Spreadsheet</strong>: Appends audit row to <code className="font-mono">PaymentReminders</code>.</li>
+                      </ul>
+                    </div>
+
+                    <div className="p-4 rounded-lg bg-[#FAFAF8] border border-[#E8E4DF] space-y-2">
+                      <div className="flex items-center justify-between font-mono font-semibold text-[#B8860B]">
+                        <span>Branch 2: CAMPAIGN_BROADCAST</span>
+                        <i className="fa-solid fa-bullhorn"></i>
+                      </div>
+                      <p className="text-[#1A1A1A]">Triggered when running a weekend store campaign.</p>
+                      <ul className="text-[#6B6B6B] space-y-1 list-disc list-inside">
+                        <li><strong>Telegram Broadcast</strong>: Dispatches offer + coupon + ROI projection.</li>
+                        <li><strong>Spreadsheet</strong>: Logs campaign metrics to <code className="font-mono">Campaigns</code>.</li>
+                      </ul>
+                    </div>
+                  </div>
+                </SerifCard>
+
+                <SerifCard
+                  accentTop={true}
+                  label="API Keys & 1-Click Test Triggers"
+                  title="Live Integration Credentials"
+                  headerRight={
+                    <div className="flex flex-wrap items-center gap-2">
+                      <SerifButton variant="outline" size="xs" onClick={triggerTestCalle}>
+                        <i className="fa-solid fa-phone mr-1.5 text-[#B8860B]"></i>
+                        <span>Test CALL-E Supplier Call</span>
+                      </SerifButton>
+                      <SerifButton variant="outline" size="xs" onClick={triggerTestTelegram}>
+                        <i className="fa-brands fa-telegram mr-1.5 text-[#B8860B]"></i>
+                        <span>Test Telegram Reminder</span>
+                      </SerifButton>
+                      <SerifButton variant="primary" size="xs" onClick={saveIntegrationsConfig}>
+                        <i className="fa-solid fa-floppy-disk mr-1.5"></i>
+                        <span>Save Keys</span>
+                      </SerifButton>
+                    </div>
+                  }>
+                  {integrationStatusMsg && (
+                    <div className="mb-4 p-3 rounded-md bg-[rgba(184,134,11,0.1)] border border-[#B8860B]/40 text-xs font-mono text-[#1A1A1A]">
+                      {integrationStatusMsg}
+                    </div>
+                  )}
+
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs">
+                    <div className="space-y-1 md:col-span-2">
+                      <label className="font-semibold text-[#1A1A1A] flex items-center justify-between">
+                        <span>Sarvam AI API Key (Multilingual STT <code className="font-mono">saaras:v3</code>, TTS <code className="font-mono">bulbul:v3</code> &amp; Translate <code className="font-mono">mayura:v1</code> — Auto-failover enabled)</span>
+                        {integrationConfig.sarvam_configured && <span className="font-mono text-[10px] text-[#B8860B]">Configured ({integrationConfig.sarvam_api_key_masked})</span>}
+                      </label>
+                      <input
+                        type="password"
+                        value={integrationConfig.sarvam_api_key}
+                        onChange={(e) => setIntegrationConfig({ ...integrationConfig, sarvam_api_key: e.target.value })}
+                        placeholder="Paste Sarvam AI Subscription Key (sk_...) to hot-swap anytime without restarting..."
+                        className="w-full h-10 px-3 rounded-md border border-[#E8E4DF] bg-white font-mono text-xs text-[#1A1A1A] focus:outline-none focus:border-[#B8860B]"
+                      />
+                    </div>
+
+                    <div className="space-y-1">
+                      <label className="font-semibold text-[#1A1A1A] flex items-center justify-between">
+                        <span>CALL-E API Key (<a href="https://dashboard.heycall-e.com/assistant/new" target="_blank" className="text-[#B8860B] underline">dashboard.heycall-e.com</a>)</span>
+                        {integrationConfig.calle_configured && <span className="font-mono text-[10px] text-[#B8860B]">Configured ({integrationConfig.calle_api_key_masked})</span>}
+                      </label>
+                      <input
+                        type="password"
+                        value={integrationConfig.calle_api_key}
+                        onChange={(e) => setIntegrationConfig({ ...integrationConfig, calle_api_key: e.target.value })}
+                        placeholder="Paste Bearer API Key from CALL-E dashboard..."
+                        className="w-full h-10 px-3 rounded-md border border-[#E8E4DF] bg-white font-mono text-xs text-[#1A1A1A] focus:outline-none focus:border-[#B8860B]"
+                      />
+                    </div>
+
+                    <div className="space-y-1">
+                      <label className="font-semibold text-[#1A1A1A] block">Supplier Phone Number (E.164 format)</label>
+                      <input
+                        type="text"
+                        value={integrationConfig.supplier_phone_number}
+                        onChange={(e) => setIntegrationConfig({ ...integrationConfig, supplier_phone_number: e.target.value })}
+                        placeholder="+919876543210"
+                        className="w-full h-10 px-3 rounded-md border border-[#E8E4DF] bg-white font-mono text-xs text-[#1A1A1A] focus:outline-none focus:border-[#B8860B]"
+                      />
+                    </div>
+
+                    <div className="space-y-1">
+                      <label className="font-semibold text-[#1A1A1A] flex items-center justify-between">
+                        <span>Telegram Bot Token (@BotFather)</span>
+                        {integrationConfig.telegram_configured && <span className="font-mono text-[10px] text-[#B8860B]">Configured ({integrationConfig.telegram_bot_token_masked})</span>}
+                      </label>
+                      <input
+                        type="password"
+                        value={integrationConfig.telegram_bot_token}
+                        onChange={(e) => setIntegrationConfig({ ...integrationConfig, telegram_bot_token: e.target.value })}
+                        placeholder="123456789:ABCdefGHIjklMNOpqrsTUVwxyz..."
+                        className="w-full h-10 px-3 rounded-md border border-[#E8E4DF] bg-white font-mono text-xs text-[#1A1A1A] focus:outline-none focus:border-[#B8860B]"
+                      />
+                    </div>
+
+                    <div className="space-y-1">
+                      <label className="font-semibold text-[#1A1A1A] block">Telegram Chat ID</label>
+                      <input
+                        type="text"
+                        value={integrationConfig.telegram_chat_id}
+                        onChange={(e) => setIntegrationConfig({ ...integrationConfig, telegram_chat_id: e.target.value })}
+                        placeholder="e.g. 987654321"
+                        className="w-full h-10 px-3 rounded-md border border-[#E8E4DF] bg-white font-mono text-xs text-[#1A1A1A] focus:outline-none focus:border-[#B8860B]"
+                      />
+                    </div>
+
+                    <div className="space-y-1">
+                      <label className="font-semibold text-[#1A1A1A] block">n8n Cloud Multi-Branch Webhook URL</label>
+                      <input
+                        type="text"
+                        value={integrationConfig.n8n_webhook_url}
+                        onChange={(e) => setIntegrationConfig({ ...integrationConfig, n8n_webhook_url: e.target.value })}
+                        placeholder="https://sufiyan799.app.n8n.cloud/webhook/execute-business-action"
+                        className="w-full h-10 px-3 rounded-md border border-[#E8E4DF] bg-white font-mono text-xs text-[#1A1A1A] focus:outline-none focus:border-[#B8860B]"
+                      />
+                    </div>
+
+                    <div className="space-y-1">
+                      <label className="font-semibold text-[#1A1A1A] block">Google Sheet ID</label>
+                      <input
+                        type="text"
+                        value={integrationConfig.google_sheet_id}
+                        onChange={(e) => setIntegrationConfig({ ...integrationConfig, google_sheet_id: e.target.value })}
+                        placeholder="1BxiMVs0XRA5nFMdKvBdBZjgmUUqptlbs74OgvE2upms"
+                        className="w-full h-10 px-3 rounded-md border border-[#E8E4DF] bg-white font-mono text-xs text-[#1A1A1A] focus:outline-none focus:border-[#B8860B]"
+                      />
+                    </div>
+                  </div>
+                </SerifCard>
+              </div>
+
+            ) : (
+              /* =================================================================
+                 TAB 4: AUDIT LOG & DB TRAIL
+                 ================================================================= */
+              <SerifCard
+                accentTop={true}
+                label="Immutable SQLite Ledger"
+                title="Persistent Audit Trail"
+                headerRight={
+                  <SerifButton variant="outline" size="xs" onClick={fetchAudit}>
+                    <i className="fa-solid fa-arrows-rotate mr-1"></i>
+                    <span>Refresh</span>
+                  </SerifButton>
+                }>
+                <div className="overflow-x-auto border border-[#E8E4DF] rounded-md">
+                  <table className="w-full text-left border-collapse text-xs">
+                    <thead>
+                      <tr className="border-b border-[#E8E4DF] bg-[#F5F3F0] small-caps text-[#6B6B6B]">
+                        <th className="py-3 px-3.5">Time</th>
+                        <th className="py-3 px-3.5">Source</th>
+                        <th className="py-3 px-3.5">Event Type</th>
+                        <th className="py-3 px-3.5">Summary</th>
+                        <th className="py-3 px-3.5">Details</th>
+                      </tr>
+                    </thead>
+                    <tbody className="divide-y divide-[#E8E4DF] font-mono">
+                      {auditLogs.map((log, idx) => (
+                        <tr key={log.id || idx} className="hover:bg-[#F5F3F0]/50">
+                          <td className="py-2.5 px-3.5 text-[#6B6B6B]">
+                            {new Date(log.timestamp).toLocaleTimeString()}
+                          </td>
+                          <td className="py-2.5 px-3.5">
+                            <span className="px-2 py-0.5 rounded bg-[#F5F3F0] text-[#1A1A1A] border border-[#E8E4DF] text-[10px]">
+                              {log.source}
+                            </span>
+                          </td>
+                          <td className="py-2.5 px-3.5 text-[#B8860B] font-semibold">
+                            {log.event_type}
+                          </td>
+                          <td className="py-2.5 px-3.5 font-sans text-[#1A1A1A]">
+                            {log.summary}
+                          </td>
+                          <td className="py-2.5 px-3.5 text-[10px] text-[#6B6B6B] max-w-xs truncate">
+                            {JSON.stringify(log.details)}
+                          </td>
                         </tr>
                       ))}
                     </tbody>
                   </table>
                 </div>
-              </div>
-            </div>
-          )}
+              </SerifCard>
+            )}
+          </div>
 
-          {/* ========================================================================= */}
-          {/* CHATGPT / CLAUDE DUPLEX LIVE VOICE MODE OVERLAY / HUD */}
-          {/* ========================================================================= */}
+          {/* =========================================================================
+              4. FULLSCREEN DUPLEX VOICE HUD OVERLAY
+             ========================================================================= */}
           {voiceModeOpen && (
-            <div className="fixed inset-0 z-50 bg-slate-950/95 backdrop-blur-xl flex flex-col justify-between p-6 sm:p-10 transition-all duration-300 overflow-y-auto">
-              {/* Voice HUD Header */}
-              <div className="flex items-center justify-between">
-                <div className="flex items-center space-x-3">
-                  <div className="h-8 w-8 rounded-lg bg-indigo-500/20 text-indigo-400 flex items-center justify-center border border-indigo-500/30">
-                    <i className="fa-solid fa-microphone-lines text-sm"></i>
-                  </div>
-                  <div>
-                    <h2 className="text-white font-bold text-sm">OperatorOS Live Voice Mode</h2>
-                    <p className="text-xs text-slate-400">Continuous Hands-Free Turn Taking (ChatGPT Style • Neural Indian English Voice)</p>
-                  </div>
+            <div className="fixed inset-0 z-50 bg-[#FAFAF8] paper-texture ambient-gold-glow flex flex-col justify-between p-6 sm:p-10 overflow-y-auto">
+              <div className="max-w-4xl mx-auto w-full flex flex-wrap items-center justify-between gap-4 pb-4 border-b border-[#E8E4DF]">
+                <div>
+                  <span className="small-caps text-[#B8860B] block">
+                    Continuous Hands-Free Turn-Taking
+                  </span>
+                  <h2 className="font-display text-2xl font-bold text-[#1A1A1A]">
+                    OperatorOS Live Voice Mode
+                  </h2>
                 </div>
 
                 <div className="flex items-center space-x-3">
-                  {/* Hands-free mode toggle */}
-                  <button
-                    onClick={() => setHandsFreeMode(!handsFreeMode)}
-                    className={`text-xs px-3 py-1.5 rounded-xl border flex items-center space-x-2 font-medium transition ${
-                      handsFreeMode ? "bg-emerald-500/20 border-emerald-500/40 text-emerald-300" : "bg-slate-800 border-slate-700 text-slate-400"
-                    }`}>
-                    <i className="fa-solid fa-arrows-spin"></i>
+                  <SerifButton
+                    variant="secondary"
+                    size="xs"
+                    active={handsFreeMode}
+                    onClick={() => setHandsFreeMode(!handsFreeMode)}>
+                    <i className="fa-solid fa-arrows-spin mr-1.5 text-[#B8860B]"></i>
                     <span>Hands-Free Auto-Listen: {handsFreeMode ? "ON" : "OFF"}</span>
-                  </button>
+                  </SerifButton>
 
-                  <button
+                  <SerifButton
+                    variant="outline"
+                    size="xs"
                     onClick={() => {
                       setVoiceModeOpen(false);
                       voiceModeOpenRef.current = false;
                       stopSpeaking();
-                    }}
-                    className="h-9 w-9 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 flex items-center justify-center transition border border-slate-700">
-                    <i className="fa-solid fa-xmark text-sm"></i>
-                  </button>
+                    }}>
+                    <span>Close ✕</span>
+                  </SerifButton>
                 </div>
               </div>
 
-              {/* Central Voice Orb & Reactive Wave Visualizer */}
-              <div className="flex flex-col items-center justify-center my-auto space-y-5 text-center max-w-2xl mx-auto w-full py-4">
-                {/* Animated 3D-Styled Voice Orb */}
-                <div className="relative flex items-center justify-center my-2">
-                  {/* Outer Rings */}
-                  <div className={`absolute h-60 w-60 rounded-full border border-indigo-500/20 ${isListening ? "orb-listening" : isSpeaking ? "orb-speaking" : "orb-ambient"}`}></div>
-                  <div className={`absolute h-44 w-44 rounded-full border border-purple-500/30 ${isListening ? "orb-listening" : isSpeaking ? "orb-speaking" : ""}`}></div>
+              <div className="max-w-3xl mx-auto w-full my-auto py-6 space-y-6 text-center">
+                <div className="relative flex items-center justify-center py-4">
+                  <div className={`absolute w-56 h-56 rounded-full border transition-all duration-200 ${
+                    isListening ? "border-[#B8860B]/50 scale-105" : "border-[#E8E4DF]"
+                  }`} />
+                  <div className={`absolute w-44 h-44 rounded-full border transition-all duration-200 ${
+                    isListening || isSpeaking ? "border-[#B8860B]/60 bg-[rgba(184,134,11,0.05)]" : "border-[#E8E4DF]"
+                  }`} />
 
-                  {/* Main Glowing Sphere */}
-                  <div
+                  <button
                     onClick={handleVoiceToggle}
-                    className={`cursor-pointer h-32 w-32 rounded-full flex items-center justify-center shadow-2xl transition-all duration-300 ${
+                    className={`serif-focus relative z-10 w-32 h-32 rounded-full flex flex-col items-center justify-center transition-all duration-200 shadow-lg ${
                       isListening
-                        ? "bg-gradient-to-tr from-rose-600 via-pink-600 to-amber-500 orb-listening shadow-rose-500/50"
+                        ? "bg-[#B8860B] text-white shadow-accent"
                         : isSpeaking
-                        ? "bg-gradient-to-tr from-indigo-600 via-purple-600 to-pink-500 orb-speaking shadow-indigo-500/50"
-                        : sessionStatus === "RUNNING"
-                        ? "bg-gradient-to-tr from-amber-500 via-orange-600 to-yellow-400 orb-thinking shadow-amber-500/50"
-                        : sessionStatus === "WAITING_APPROVAL"
-                        ? "bg-gradient-to-tr from-rose-600 via-orange-600 to-red-500 orb-listening shadow-rose-500/50"
-                        : "bg-gradient-to-tr from-emerald-600 via-teal-600 to-indigo-600 orb-ambient shadow-emerald-500/50"
+                        ? "bg-[#1A1A1A] text-white"
+                        : "bg-white text-[#1A1A1A] border-2 border-[#B8860B] hover:bg-[#F5F3F0]"
                     }`}>
-                    <i className={`text-white text-3xl ${
+                    <i className={`text-2xl mb-1.5 ${
                       isListening
                         ? "fa-solid fa-microphone-lines"
                         : isSpeaking
-                        ? "fa-solid fa-volume-high"
+                        ? "fa-solid fa-volume-high text-[#D4A84B]"
                         : sessionStatus === "RUNNING"
-                        ? "fa-solid fa-spinner fa-spin"
-                        : sessionStatus === "WAITING_APPROVAL"
-                        ? "fa-solid fa-hand"
-                        : "fa-solid fa-microphone"
+                        ? "fa-solid fa-circle-notch fa-spin text-[#B8860B]"
+                        : "fa-solid fa-microphone text-[#B8860B]"
                     }`}></i>
-                  </div>
+                    <span className="font-mono text-[10px] uppercase tracking-widest">
+                      {isListening ? "Send Now" : isSpeaking ? "Speaking" : "Tap to Speak"}
+                    </span>
+                  </button>
                 </div>
 
-                {/* Status Indicator & Live Mic Volume Meter */}
-                <div className="space-y-2.5 flex flex-col items-center w-full">
-                  <span className={`text-xs uppercase font-bold tracking-widest px-3.5 py-1 rounded-full border ${
-                    isListening ? "bg-rose-500/20 text-rose-300 border-rose-500/40 animate-pulse" :
-                    isSpeaking ? "bg-indigo-500/20 text-indigo-300 border-indigo-500/40" :
-                    sessionStatus === "WAITING_APPROVAL" ? "bg-amber-500/20 text-amber-300 border-amber-500/40" :
-                    sessionStatus === "WAITING_FOR_USER_INPUT" ? "bg-purple-500/20 text-purple-300 border-purple-500/40" :
-                    "bg-slate-800 text-slate-400 border-slate-700"
-                  }`}>
-                    {isListening ? `🎙️ Listening... Speak naturally (Mic Level: ${micLevel}%)` :
-                     isSpeaking ? "🔊 OperatorOS Speaking Out Loud" :
-                     sessionStatus === "WAITING_APPROVAL" ? "✋ Awaiting Your Voice Decision: Say 'Approve' or 'Deny'" :
-                     sessionStatus === "WAITING_FOR_USER_INPUT" ? "💬 Awaiting Your Answer: Speak or tap option below" :
-                     "Tap Orb to Speak"}
+                <div className="space-y-2 flex flex-col items-center">
+                  <span className="small-caps text-[#B8860B]">
+                    {isListening
+                      ? `🎙️ Listening... (Mic Level: ${micLevel}%)`
+                      : isSpeaking
+                      ? "🔊 OperatorOS Speaking Out Loud"
+                      : sessionStatus === "WAITING_APPROVAL"
+                      ? "✋ Awaiting Voice Decision: Say 'Approve' or 'Deny'"
+                      : "Tap Circle to Speak"}
                   </span>
 
-                  {/* Live Microphone Level Bar + Manual Send Button */}
                   {isListening && (
-                    <div className="flex flex-col items-center space-y-2 w-full max-w-sm">
-                      <div className="w-full h-2 bg-slate-800 rounded-full overflow-hidden border border-slate-700">
+                    <div className="w-full max-w-xs space-y-2">
+                      <div className="w-full h-1.5 bg-[#E8E4DF] rounded-full overflow-hidden">
                         <div
-                          className="h-full bg-gradient-to-r from-emerald-400 via-amber-400 to-rose-500 transition-all duration-75"
-                          style={{ width: `${Math.max(6, micLevel)}%` }}
+                          className="h-full bg-[#B8860B] transition-all duration-75"
+                          style={{ width: `${Math.max(8, micLevel)}%` }}
                         />
                       </div>
-                      <button
-                        onClick={finishAndSendVoice}
-                        className="px-5 py-2 rounded-xl bg-gradient-to-r from-emerald-600 to-brand-600 hover:from-emerald-500 hover:to-brand-500 text-white text-xs font-bold shadow-lg shadow-emerald-600/30 flex items-center space-x-2 transition">
-                        <i className="fa-solid fa-paper-plane"></i>
+                      <SerifButton variant="primary" size="xs" onClick={finishAndSendVoice} className="w-full">
+                        <i className="fa-solid fa-paper-plane mr-1.5"></i>
                         <span>Done Speaking • Send Now</span>
-                      </button>
+                      </SerifButton>
                     </div>
                   )}
 
-                  {/* Live Background Agent Dispatch Indicator */}
                   {activeAgentStep && (
-                    <div className="inline-flex items-center space-x-2 px-3.5 py-1 rounded-full bg-indigo-950/80 border border-indigo-500/40 text-indigo-300 text-xs font-mono">
-                      <i className="fa-solid fa-bolt text-amber-400 animate-bounce"></i>
-                      <span>{activeAgentStep}</span>
-                    </div>
+                    <span className="font-mono text-xs text-[#6B6B6B] bg-white px-3 py-1 rounded border border-[#E8E4DF]">
+                      {activeAgentStep}
+                    </span>
                   )}
                 </div>
 
-                {/* Real-time Subtitles / Live Transcript */}
-                <div className="min-h-[68px] flex items-center justify-center px-4 w-full">
-                  {isListening ? (
-                    <p className="text-rose-200 text-lg font-medium italic animate-pulse">
-                      "{voiceStatusText.replace('Listening... ', '')}"
-                    </p>
-                  ) : currentSpokenLine ? (
-                    <p className="text-white text-lg font-medium leading-relaxed bg-slate-900/70 border border-indigo-500/30 px-5 py-3 rounded-2xl shadow-lg">
-                      "{currentSpokenLine}"
-                    </p>
-                  ) : voiceHistory.length > 0 ? (
-                    <p className="text-slate-300 text-base font-medium leading-relaxed">
-                      "{voiceHistory[voiceHistory.length - 1].text}"
-                    </p>
-                  ) : (
-                    <p className="text-slate-400 text-sm">
-                      Speak into your mic or click a voice command below to start talking!
-                    </p>
-                  )}
+                <div className="text-left">
+                  <GoldPullQuote
+                    quote={
+                      isListening
+                        ? voiceStatusText.replace("Listening... ", "")
+                        : currentSpokenLine
+                        ? currentSpokenLine
+                        : voiceHistory.length > 0
+                        ? voiceHistory[voiceHistory.length - 1].text
+                        : "Speak into your mic or click a voice starter below!"
+                    }
+                    attribution={isListening ? "Live Microphone Input" : "OperatorOS Spoken Output"}
+                  />
                 </div>
 
-                {/* One-Tap Voice Command Starters inside HUD */}
-                <div className="flex flex-wrap items-center justify-center gap-2 pt-1">
-                  <button
-                    onClick={() => { setPrompt("Hi, what's the status of my shop today?"); handleExecute("Hi, what's the status of my shop today?"); }}
-                    className="px-3 py-1.5 rounded-xl bg-slate-900 hover:bg-indigo-950 border border-slate-700 hover:border-indigo-500 text-slate-200 text-xs transition">
-                    👋 "Hi, what's the status?"
-                  </button>
-                  <button
-                    onClick={() => { setPrompt("Close my shop for today."); handleExecute("Close my shop for today."); }}
-                    className="px-3 py-1.5 rounded-xl bg-slate-900 hover:bg-emerald-950 border border-slate-700 hover:border-emerald-500 text-slate-200 text-xs transition">
-                    🌙 "Close my shop for today"
-                  </button>
-                  <button
-                    onClick={() => { setPrompt("Run a weekend campaign for my shop."); handleExecute("Run a weekend campaign for my shop."); }}
-                    className="px-3 py-1.5 rounded-xl bg-slate-900 hover:bg-purple-950 border border-slate-700 hover:border-purple-500 text-slate-200 text-xs transition">
-                    🚀 "Run a campaign for my shop"
-                  </button>
-                  <button
-                    onClick={() => { setPrompt("Send payment reminders for overdue customer dues."); handleExecute("Send payment reminders for overdue customer dues."); }}
-                    className="px-3 py-1.5 rounded-xl bg-slate-900 hover:bg-amber-950 border border-slate-700 hover:border-amber-500 text-slate-200 text-xs transition">
-                    💳 "Check overdue customer dues"
-                  </button>
+                <div className="flex flex-wrap items-center justify-center gap-2">
+                  {[
+                    "Hi, what's the status of my shop today?",
+                    "Close my shop for today.",
+                    "Run a weekend campaign for my shop.",
+                    "Send payment reminders for overdue customer dues."
+                  ].map((cmd, i) => (
+                    <SerifButton
+                      key={i}
+                      variant="outline"
+                      size="xs"
+                      onClick={() => {
+                        setPrompt(cmd);
+                        handleExecute(cmd);
+                      }}>
+                      <span>&ldquo;{cmd}&rdquo;</span>
+                    </SerifButton>
+                  ))}
                 </div>
 
-                {/* Inline Action Approval Inside Voice HUD */}
                 {sessionStatus === "WAITING_APPROVAL" && pendingApproval && (
-                  <div className="bg-slate-900/90 border-2 border-rose-500/80 rounded-2xl p-4 text-left w-full shadow-2xl space-y-3">
-                    <div className="flex items-center justify-between text-rose-400 font-bold text-sm">
-                      <span className="flex items-center space-x-2">
-                        <i className="fa-solid fa-shield-halved"></i>
-                        <span>Approval Checkpoint: {pendingApproval.action_title}</span>
-                      </span>
-                      <span className="text-xs bg-rose-500/20 px-2 py-0.5 rounded text-white">Gated</span>
+                  <SerifCard featured={true} label="Approval Checkpoint" title={pendingApproval.action_title} className="text-left">
+                    <p className="text-xs text-[#1A1A1A] mb-3">{pendingApproval.rationale}</p>
+                    <div className="grid grid-cols-2 gap-3">
+                      <SerifButton variant="secondary" size="sm" onClick={() => handleApproval("deny")}>
+                        <span>Deny (or say &ldquo;Deny&rdquo;)</span>
+                      </SerifButton>
+                      <SerifButton variant="primary" size="sm" onClick={() => handleApproval("allow")}>
+                        <span>Approve (or say &ldquo;Approve&rdquo;)</span>
+                      </SerifButton>
                     </div>
-                    <p className="text-xs text-slate-300">{pendingApproval.rationale}</p>
-                    <div className="flex space-x-3">
-                      <button
-                        onClick={() => handleApproval("deny")}
-                        className="flex-1 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-rose-300 font-bold text-xs border border-rose-800">
-                        Deny / Cancel (or say "Deny")
-                      </button>
-                      <button
-                        onClick={() => handleApproval("allow")}
-                        className="flex-1 py-2.5 rounded-xl bg-gradient-to-r from-emerald-600 to-brand-600 hover:from-emerald-500 text-white font-bold text-xs shadow-lg shadow-emerald-600/30">
-                        Approve (or say "Approve")
-                      </button>
-                    </div>
-                  </div>
-                )}
-
-                {/* Inline Interactive Question Chips Inside Voice HUD */}
-                {sessionStatus === "WAITING_FOR_USER_INPUT" && interactiveQuestion && (
-                  <div className="bg-slate-900/90 border border-purple-500/50 rounded-2xl p-4 text-left w-full shadow-2xl space-y-3">
-                    <p className="font-bold text-sm text-purple-300 flex items-center space-x-2">
-                      <i className="fa-solid fa-comments"></i>
-                      <span>{interactiveQuestion.question}</span>
-                    </p>
-                    <div className="grid grid-cols-1 sm:grid-cols-3 gap-2 text-xs">
-                      {interactiveQuestion.channel_options?.map((opt) => (
-                        <button
-                          key={opt.id}
-                          onClick={() => handleInteractiveResponse(`${opt.label} with 15% discount`)}
-                          className="p-2.5 rounded-xl bg-slate-950 hover:bg-purple-900/40 border border-slate-700 hover:border-purple-500 text-left transition">
-                          <span className="font-semibold text-white block">{opt.label}</span>
-                          <span className="text-[10px] text-emerald-400">{opt.badge}</span>
-                        </button>
-                      ))}
-                    </div>
-                  </div>
+                  </SerifCard>
                 )}
               </div>
 
-              {/* Bottom Quick Controls & Input Bar in Voice HUD */}
-              <div className="flex flex-col gap-3 pt-4 border-t border-slate-800/80 max-w-2xl mx-auto w-full text-xs">
-                <div className="flex items-center space-x-2 w-full">
-                  <input
-                    type="text"
-                    value={prompt}
-                    onChange={(e) => setPrompt(e.target.value)}
-                    onKeyDown={(e) => e.key === "Enter" && handleExecute()}
-                    placeholder="Speak into your mic or type here to talk to OperatorOS..."
-                    className="flex-1 bg-slate-900 border border-slate-700 rounded-xl px-4 py-2.5 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-indigo-500"
-                  />
-                  <button
-                    onClick={() => handleExecute()}
-                    className="px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-semibold">
-                    Send
-                  </button>
-                  {isSpeaking && (
-                    <button
-                      onClick={stopSpeaking}
-                      className="px-3 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700">
-                      <i className="fa-solid fa-pause mr-1"></i>Interrupt
-                    </button>
-                  )}
-                  <button
-                    onClick={handleVoiceToggle}
-                    className={`px-4 py-2.5 rounded-xl font-semibold text-white ${isListening ? "bg-rose-600 animate-pulse" : "bg-indigo-600 hover:bg-indigo-500"}`}>
-                    <i className="fa-solid fa-microphone mr-1.5"></i>{isListening ? "Stop Mic" : "Speak"}
-                  </button>
-                </div>
+              <div className="max-w-4xl mx-auto w-full pt-4 border-t border-[#E8E4DF] flex flex-wrap items-center gap-2">
+                <input
+                  type="text"
+                  value={prompt}
+                  onChange={(e) => setPrompt(e.target.value)}
+                  onKeyDown={(e) => e.key === "Enter" && handleExecute()}
+                  placeholder="Speak into your mic or type here to talk to OperatorOS..."
+                  className="flex-1 h-11 px-4 rounded-md border border-[#E8E4DF] bg-white text-[#1A1A1A] text-sm focus:outline-none focus:border-[#B8860B]"
+                />
+                <SerifButton variant="primary" size="md" onClick={() => handleExecute()}>
+                  <span>Send</span>
+                </SerifButton>
+                {isSpeaking && (
+                  <SerifButton variant="outline" size="md" onClick={stopSpeaking}>
+                    <span>Interrupt</span>
+                  </SerifButton>
+                )}
+                <SerifButton variant="secondary" size="md" onClick={handleVoiceToggle}>
+                  <i className="fa-solid fa-microphone mr-1.5 text-[#B8860B]"></i>
+                  <span>{isListening ? "Stop Mic" : "Speak"}</span>
+                </SerifButton>
               </div>
             </div>
           )}
