@@ -30,14 +30,15 @@ def _build_working_engine():
             pg_engine = create_engine(
                 raw_db_url,
                 echo=False,
-                connect_args={"connect_timeout": 4}
+                pool_pre_ping=True,
+                connect_args={"connect_timeout": 10}
             )
             with pg_engine.connect() as conn:
                 conn.execute(text("SELECT 1"))
-            print("[Database] Connected to PostgreSQL database.")
+            print("[Database] Connected to live Supabase PostgreSQL database!")
             return pg_engine, raw_db_url
         except Exception as e:
-            print(f"[Database] Note: Remote PostgreSQL unreachable on IPv4 ({e.__class__.__name__}). Using persistent local SQLite database ({DEFAULT_DB_PATH}).")
+            print(f"[Database] Note: Remote PostgreSQL unreachable ({e.__class__.__name__}). Using persistent local SQLite database ({DEFAULT_DB_PATH}).")
 
     sqlite_engine = create_engine(
         SQLITE_FALLBACK_URL,
@@ -48,6 +49,10 @@ def _build_working_engine():
 
 engine, DATABASE_URL = _build_working_engine()
 SessionLocal = sessionmaker(autocommit=False, autoflush=False, bind=engine)
+try:
+    Base.metadata.create_all(bind=engine)
+except Exception as _db_init_err:
+    print(f"[Database] Table creation check warning: {_db_init_err}")
 
 def init_db():
     Base.metadata.create_all(bind=engine)

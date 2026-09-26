@@ -30,6 +30,7 @@ def seed_database():
             owner_phone="+91 98765 43210"
         )
         db.add(biz)
+        db.flush()
 
         # 2. Suppliers
         s1 = Supplier(
@@ -59,6 +60,7 @@ def seed_database():
             min_order_value=3000.0
         )
         db.add_all([s1, s2])
+        db.flush()
 
         # 3. Products & Inventory
         products_data = [
@@ -82,6 +84,10 @@ def seed_database():
                 unit_cost=cost,
                 retail_price=price
             )
+            db.add(p)
+        db.flush()
+
+        for pid, sid, sku, name, cat, unit, cost, price, stock, reorder, moq in products_data:
             inv = Inventory(
                 id=f"inv_{pid}",
                 business_id="biz_001",
@@ -91,8 +97,8 @@ def seed_database():
                 min_order_qty=moq,
                 max_stock_level=60
             )
-            db.add(p)
             db.add(inv)
+        db.flush()
 
         # 4. Customers
         c1 = Customer(
@@ -127,6 +133,7 @@ def seed_database():
             due_since_days=2
         )
         db.add_all([c1, c2, c3])
+        db.flush()
 
         # 5. Today's Sales Transactions
         now = datetime.datetime.utcnow()
@@ -155,6 +162,7 @@ def seed_database():
                 created_at=ts
             )
             db.add(s)
+        db.flush()
 
         # 6. Audit initial event
         audit = AuditEvent(
