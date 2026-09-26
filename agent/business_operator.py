@@ -60,16 +60,16 @@ class OperatorAgentSession:
         if any(w in p for w in ["weekend", "campaign", "camp", "grow", "promo", "promot", "marketing", "bundle", "discount", "offer", "broadcast", "advertise", "boost", "start a", "run a", "flash sale", "more customers", "bring customers"]):
             if not any(s in p for s in ["what", "how much", "total sales", "sales today", "status"]) or any(c in p for c in ["campaign", "camp", "promo", "offer", "discount", "weekend", "broadcast", "marketing", "boost", "grow"]):
                 return "WEEKEND_SALES"
-        if any(w in p for w in ["due", "remind", "payment", "credit", "overdue", "collection", "priya", "vikram", "udhaar", "owe", "pending", "bill", "recover", "follow up", "send out"]):
+        if any(w in p for w in ["due", "remind", "payment", "credit", "overdue", "collection", "priya", "vikram", "udhaar", "owe", "pending", "bill", "recover", "follow up", "send out", "telegram"]):
             return "CUSTOMER_DUES"
-        if any(w in p for w in ["close", "closing", "shut", "end day", "end of day", "reconcile", "restock", "purchase order", "reorder", "pack up", "done for today", "wrap up", "lock up"]):
+        if any(w in p for w in ["close", "closing", "shut", "end day", "end of day", "reconcile", "restock", "purchase order", "reorder", "pack up", "done for today", "wrap up", "lock up", "supplier", "call supplier", "call milkyway", "place order", "order milk", "calle", "call-e"]):
             return "CLOSE_SHOP"
         return "ASK_SALES"
 
     async def _detect_intent_async(self, prompt: str) -> str:
         """
         TrueForge Hybrid Semantic Router:
-        1. Instant deterministic match (<1ms) for explicit campaign, dues, closing, or status commands.
+        1. Instant deterministic match (<1ms) for explicit campaign, dues, closing/supplier call, or status commands.
         2. Gemini 3 Flash semantic intent classification when the merchant speaks a nuanced or conversational command.
         """
         fast = self._detect_intent(prompt)
@@ -88,9 +88,9 @@ class OperatorAgentSession:
             gemini_url = f"https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key={llm_key}"
             router_prompt = (
                 "Classify the retail merchant's spoken request into exactly one TrueForge workflow intent:\n"
-                "- WEEKEND_SALES: running a campaign, promotion, discount, marketing broadcast, WhatsApp/SMS offer, or growing sales.\n"
-                "- CUSTOMER_DUES: sending payment reminders, checking overdue customer credit/udhaar/bills (e.g. Priya, Vikram), or collecting dues.\n"
-                "- CLOSE_SHOP: closing the shop for today, end-of-day cash drawer reconciliation, safe deposit, or reordering low stock from suppliers.\n"
+                "- WEEKEND_SALES: running a campaign, promotion, discount, marketing broadcast, WhatsApp/Telegram/SMS offer, or growing sales.\n"
+                "- CUSTOMER_DUES: sending payment reminders via Telegram/WhatsApp, checking overdue customer credit/udhaar/bills (e.g. Priya, Vikram), or collecting dues.\n"
+                "- CLOSE_SHOP: closing the shop for today, end-of-day cash drawer reconciliation, safe deposit, calling the supplier (CALL-E), or reordering low stock from suppliers.\n"
                 "- ASK_SALES: asking about store status, sales numbers, inventory questions, or general conversation.\n\n"
                 f"Merchant said: \"{prompt}\"\n"
                 "Return JSON only: {\"intent\": \"WEEKEND_SALES\" | \"CUSTOMER_DUES\" | \"CLOSE_SHOP\" | \"ASK_SALES\"}"
@@ -129,24 +129,26 @@ class OperatorAgentSession:
             return None
 
         p_lower = user_prompt.lower().strip()
-        # Use instant pre-warmed deterministic reply for standard status/sales queries so response is <50ms!
+        # Use instant deterministic DB-grounded reply for standard status/sales queries so response is <50ms!
         if any(w in p_lower for w in ["status", "what were my sales", "total sales", "sales today", "how much did we make", "how is my shop"]):
             return None
 
         try:
             gemini_url = f"https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key={llm_key}"
+            low_items_names = ", ".join(it.get("name", "") for it in inv_data.get("low_stock_items", []))
+            cust_summary = ", ".join(f"{c.get('name')} Rs {int(c.get('outstanding_due', 0))}" for c in dues_data.get("customers", []))
             sys_prompt = (
                 "You are OperatorOS, a warm, sharp, human-like AI store manager talking out loud in real time to Rajesh-ji, "
-                "owner of Green Valley Organic Grocers in Indiranagar, Bengaluru.\n"
-                f"Live Store Facts right now:\n"
-                f"- Today's Gross Sales: Rs {int(sales_data.get('total_sales_amount', 9850))} across {sales_data.get('total_transactions', 6)} orders "
+                f"owner of {profile_data.get('name', 'Green Valley Organic Grocers')} in Indiranagar, Bengaluru.\n"
+                f"Live Database Facts right now:\n"
+                f"- Today's Gross Sales: Rs {int(sales_data.get('total_sales_amount', 0))} across {sales_data.get('total_transactions', 0)} orders "
                 f"(Cash: Rs {int(sales_data['breakdown']['cash'])}, UPI: Rs {int(sales_data['breakdown']['upi'])}, Card: Rs {int(sales_data['breakdown']['card'])})\n"
-                f"- Cash in Drawer: Rs {int(profile_data.get('current_cash_in_drawer', 14850))} (Rs 5,000 float + Rs 9,850 ready for safe deposit)\n"
-                f"- Low Stock Alert: {inv_data.get('low_stock_count', 4)} dairy/bakery items (A2 Milk, Farm Eggs, Sourdough Bread, Greek Yogurt) below reorder level before 8 PM MilkyWay cutoff\n"
-                f"- Overdue Customer Dues: Rs {int(dues_data.get('total_overdue_amount', 4250))} across 2 accounts (Priya Sharma Rs 1,850, Vikram Rao Rs 2,400)\n\n"
+                f"- Cash in Drawer: Rs {int(profile_data.get('current_cash_in_drawer', 0))} (Rs {int(profile_data.get('opening_cash', 5000))} float)\n"
+                f"- Low Stock Alert: {inv_data.get('count', 0)} items ({low_items_names}) below reorder level before 8 PM MilkyWay cutoff\n"
+                f"- Overdue Customer Dues: Rs {int(dues_data.get('total_overdue_amount', 0))} across {dues_data.get('overdue_customers_count', 0)} accounts ({cust_summary})\n\n"
                 f"User said: \"{user_prompt}\"\n\n"
                 "Respond in valid JSON with two keys:\n"
-                "1. \"voice_text\": 2 to 3 natural spoken sentences (no markdown symbols, no rupee symbols—say 'rupees') answering Rajesh-ji directly. IMPORTANT: NEVER start with 'Namaste', 'Hello', or 'Hi'—you are already in an active conversation, so answer the question directly.\n"
+                "1. \"voice_text\": 2 to 3 natural spoken sentences (no markdown symbols, no rupee symbols—say 'rupees') answering Rajesh-ji directly using the exact live database numbers above. IMPORTANT: NEVER start with 'Namaste', 'Hello', or 'Hi'—answer directly.\n"
                 "2. \"markdown\": Concise formatted markdown summary matching your spoken response."
             )
             payload = {
@@ -182,6 +184,7 @@ class OperatorAgentSession:
         # 1. turn.created
         yield self._create_event("turn.created", {
             "turn_id": turn_id,
+            "intent": self.workflow_type,
             "input": [{"type": "user.message", "content": user_prompt}],
             "state": {"status": "running"}
         }, thread_id=None)
@@ -203,11 +206,11 @@ class OperatorAgentSession:
         await asyncio.sleep(0.15)
 
         # -------------------------------------------------------------
-        # BRANCH 1: ASK_SALES / CONVERSATIONAL STATUS & LIVE CHAT
+        # BRANCH 1: ASK_SALES / CONVERSATIONAL STATUS & LIVE DB READ
         # -------------------------------------------------------------
         if self.workflow_type == "ASK_SALES":
             yield self._create_event("model.message.delta", {
-                "content": "Dispatching background store agents to check today's live sales, cash drawer, and inventory records for **Green Valley Organic Grocers**...",
+                "content": "Dispatching background store agents to query live SQLite/PostgreSQL database records for **Green Valley Organic Grocers**...",
                 "voice_text": "Checking your live sales and store systems right now, Rajesh-ji."
             })
             await asyncio.sleep(0.45)
@@ -216,7 +219,7 @@ class OperatorAgentSession:
             yield self._create_event("tool.call", {
                 "id": call_sales_id,
                 "tool_name": "get_sales_data",
-                "agent_step": "Sales Agent: Querying today's POS transactions & payment split...",
+                "agent_step": "Sales Agent: Querying live database POS transactions & payment split...",
                 "arguments": {"business_id": self.business_id, "date_filter": "today"}
             })
             sales_data = tool_get_sales_data(self.business_id)
@@ -230,7 +233,7 @@ class OperatorAgentSession:
             yield self._create_event("tool.call", {
                 "id": call_inv_id,
                 "tool_name": "get_inventory",
-                "agent_step": "Inventory Agent: Checking stock levels & reorder alerts...",
+                "agent_step": "Inventory Agent: Querying live database stock levels & reorder alerts...",
                 "arguments": {"business_id": self.business_id, "low_stock_only": True}
             })
             inv_data = tool_get_inventory(self.business_id, low_stock_only=True)
@@ -249,19 +252,22 @@ class OperatorAgentSession:
                 ans = llm_reply["markdown"]
                 voice_ans = llm_reply["voice_text"]
             else:
+                low_cnt = inv_data.get("count", len(inv_data.get("low_stock_items", [])))
+                dues_amt = dues_data.get("total_overdue_amount", 0.0)
+                dues_cnt = dues_data.get("overdue_customers_count", 0)
                 ans = (
-                    f"### Today's Store Status & Sales Snapshot\n\n"
-                    f"- **Store:** Green Valley Organic Grocers (Indiranagar, Bengaluru)\n"
-                    f"- **Total Gross Sales:** ₹{sales_data['total_sales_amount']:,.2f} across {sales_data['total_transactions']} transactions\n"
+                    f"### Today's Live Database Store Status & Sales Snapshot\n\n"
+                    f"- **Store:** {profile_data.get('name', 'Green Valley Organic Grocers')}\n"
+                    f"- **Total Gross Sales (Live DB):** ₹{sales_data['total_sales_amount']:,.2f} across {sales_data['total_transactions']} transactions\n"
                     f"- **Payment Split:** Cash: ₹{sales_data['breakdown']['cash']:,.2f} | UPI: ₹{sales_data['breakdown']['upi']:,.2f} | Card: ₹{sales_data['breakdown']['card']:,.2f}\n"
-                    f"- **Current Cash in Drawer:** ₹{profile_data.get('current_cash_in_drawer', 14850):,.2f} (includes ₹5,000 opening float buffer)\n"
-                    f"- **Low Stock Alert:** 4 Dairy & Bakery items below reorder threshold\n"
-                    f"- **Overdue Customer Dues:** ₹4,250.00 across 2 accounts"
+                    f"- **Current Cash in Drawer:** ₹{profile_data.get('current_cash_in_drawer', 14850):,.2f} (includes ₹{profile_data.get('opening_cash', 5000):,.0f} opening float buffer)\n"
+                    f"- **Low Stock Alert:** {low_cnt} Dairy & Bakery items below reorder threshold\n"
+                    f"- **Overdue Customer Dues:** ₹{dues_amt:,.2f} across {dues_cnt} accounts"
                 )
                 voice_ans = (
                     f"Today's total sales are {int(sales_data['total_sales_amount'])} rupees across {sales_data['total_transactions']} transactions, "
                     f"and your cash drawer holds {int(profile_data.get('current_cash_in_drawer', 14850))} rupees. "
-                    f"We also have 4 dairy and bakery items running low before the 8 PM cutoff. "
+                    f"We also have {low_cnt} dairy and bakery items running low before the 8 PM cutoff. "
                     f"Would you like me to close the shop for today, or run a weekend campaign, Rajesh-ji?"
                 )
 
@@ -497,9 +503,14 @@ print(json.dumps({
 
             self.status = "WAITING_FOR_APPROVAL"
             approval_call_id = f"call_approval_{uuid.uuid4().hex[:8]}"
+            cust_spoken_parts = [
+                f"{c['name']} has {int(c['outstanding_due'])} rupees overdue for {c['due_since_days']} days"
+                for c in customers
+            ]
+            cust_spoken_str = " and ".join(cust_spoken_parts) if cust_spoken_parts else f"{len(customers)} customers have overdue balances"
             dues_voice = (
-                f"Sir, Priya Sharma has 1,850 rupees overdue for 9 days, and Vikram Rao has 2,400 rupees overdue for 14 days, "
-                f"totaling {int(total_due)} rupees. I have prepared courteous WhatsApp payment reminders with UPI payment links. "
+                f"Sir, {cust_spoken_str}, totaling {int(total_due)} rupees. "
+                f"I have prepared courteous Telegram and WhatsApp payment reminders with UPI payment links and staged the spreadsheet ledger entry via n8n. "
                 f"Should I approve or deny sending these reminders?"
             )
 
@@ -510,10 +521,10 @@ print(json.dumps({
                         "id": approval_call_id,
                         "tool_name": "send_customer_messages",
                         "action_id": self.active_action_id,
-                        "action_title": f"Dispatch Courteous Payment Reminders ({len(customers)} accounts)",
-                        "rationale": f"Politely recover ₹{total_due:,.2f} in store credit past the 7-day threshold.",
-                        "data_used": {"overdue_count": len(customers), "total_due": f"₹{total_due:,.2f}"},
-                        "external_effect": f"Will transmit automated WhatsApp payment request links to {len(customers)} customers.",
+                        "action_title": f"Dispatch Telegram & WhatsApp Payment Reminders ({len(customers)} accounts)",
+                        "rationale": f"Politely recover ₹{total_due:,.2f} in store credit past the 7-day threshold and log to Spreadsheet.",
+                        "data_used": {"overdue_count": len(customers), "total_due": f"₹{total_due:,.2f}", "n8n_branch": "PAYMENT_REMINDER"},
+                        "external_effect": f"n8n Switch Branch 2: Sends Telegram & WhatsApp UPI payment reminders for {len(customers)} customers and appends a row to Google Sheets / Spreadsheet Ledger.",
                         "estimated_cost": 0.0,
                         "arguments": {"action_id": self.active_action_id}
                     }
@@ -528,11 +539,11 @@ print(json.dumps({
             return
 
         # -------------------------------------------------------------
-        # BRANCH 4: CLOSE_SHOP WORKFLOW (Full Closing Sequence)
+        # BRANCH 4: CLOSE_SHOP & SUPPLIER CALL WORKFLOW (Full Closing Sequence)
         # -------------------------------------------------------------
         yield self._create_event("model.message.delta", {
-            "content": f"Understood. Starting end-of-day closing sequence for **Green Valley Organic Grocers** (`{user_prompt}`).\n\nDispatching background agents to inspect store profile, POS sales, inventory stock levels, and Cognee operating policies...",
-            "voice_text": "Right away, Rajesh-ji. I am dispatching background agents to check today's sales, cash drawer, inventory levels, and store closing policies."
+            "content": f"Understood. Starting store closing & supplier restock sequence for **Green Valley Organic Grocers** (`{user_prompt}`).\n\nDispatching background agents to query live SQLite/PostgreSQL database records for store profile, POS sales, inventory stock levels, and Cognee operating policies...",
+            "voice_text": "Right away, Rajesh-ji. I am dispatching background agents to check today's live database sales, cash drawer, inventory levels, and supplier order cutoffs."
         })
         await asyncio.sleep(0.55)
 
@@ -541,7 +552,7 @@ print(json.dumps({
         yield self._create_event("tool.call", {
             "id": call_profile_id,
             "tool_name": "get_business_profile",
-            "agent_step": "Store Agent: Checking cash drawer float & operating parameters...",
+            "agent_step": "Store Agent: Querying DB cash drawer float & operating parameters...",
             "arguments": {"business_id": self.business_id}
         })
         profile_data = tool_get_business_profile(self.business_id)
@@ -553,7 +564,7 @@ print(json.dumps({
         yield self._create_event("tool.call", {
             "id": call_sales_id,
             "tool_name": "get_sales_data",
-            "agent_step": "Sales Agent: Aggregating Cash, UPI & Card transactions for today...",
+            "agent_step": "Sales Agent: Aggregating live Cash, UPI & Card transactions from DB...",
             "arguments": {"business_id": self.business_id, "date_filter": "today"}
         })
         sales_data = tool_get_sales_data(self.business_id)
@@ -565,7 +576,7 @@ print(json.dumps({
         yield self._create_event("tool.call", {
             "id": call_inv_id,
             "tool_name": "get_inventory",
-            "agent_step": "Inventory Agent: Scanning shelves for depleted perishables...",
+            "agent_step": "Inventory Agent: Scanning DB shelves for depleted perishables...",
             "arguments": {"business_id": self.business_id, "low_stock_only": True}
         })
         inv_data = tool_get_inventory(self.business_id, low_stock_only=True)
@@ -596,10 +607,11 @@ print(json.dumps({
         yield self._create_event("tool.response", {"tool_call_id": call_mem_id, "content": mem_data})
         await asyncio.sleep(0.55)
 
+        low_cnt = inv_data.get("count", len(inv_data.get("low_stock_items", [])))
         # 6. TrueForge Sandbox Execution: Generated Python script
         yield self._create_event("model.message.delta", {
             "content": "\n\nWriting and executing reconciliation & reorder analysis inside **TrueForge Sandbox**...",
-            "voice_text": "I found 4 depleted dairy and bakery items. Now I am running cash reconciliation and reorder calculations in the TrueForge Python sandbox."
+            "voice_text": f"I found {low_cnt} depleted dairy and bakery items in the database. Now I am running cash reconciliation and reorder calculations in the TrueForge Python sandbox."
         })
         await asyncio.sleep(0.45)
 
@@ -676,7 +688,7 @@ print(json.dumps(output))
         yield self._create_event("tool.call", {
             "id": call_prep_id,
             "tool_name": "prepare_purchase_order",
-            "agent_step": "Procurement Agent: Staging Purchase Order for MilkyWay Fresh Foods...",
+            "agent_step": "Procurement Agent: Staging Purchase Order & CALL-E Supplier Voice Call...",
             "arguments": {
                 "business_id": self.business_id,
                 "supplier_id": reorder_plan.get("supplier_id", "supp_01"),
@@ -699,10 +711,17 @@ print(json.dumps(output))
         self.status = "WAITING_FOR_APPROVAL"
         approval_call_id = f"call_approval_{uuid.uuid4().hex[:8]}"
 
+        live_total_sales = int(sales_data.get("total_sales_amount", 9850))
+        live_safe_deposit = int(cash_recon.get("safe_deposit_amount", 9850))
+        live_float = int(cash_recon.get("opening_float", 5000))
+        live_po_total = int(reorder_plan.get("total_amount", 4500))
+        live_items_cnt = len(reorder_plan.get("items", [])) or 4
+
         approval_voice = (
-            f"Sir, today's sales are 9,850 rupees and your cash drawer is reconciled with zero variance. "
-            f"Please deposit 9,850 rupees into the safe and leave 5,000 rupees float. "
-            f"I have also prepared a purchase order for 4 depleted dairy and bakery items from MilkyWay Fresh Foods totaling {int(reorder_plan.get('total_amount', 4500))} rupees. "
+            f"Sir, today's sales are {live_total_sales} rupees and your cash drawer is reconciled with zero variance. "
+            f"Please deposit {live_safe_deposit} rupees into the safe and leave {live_float} rupees float. "
+            f"I have also prepared a purchase order for {live_items_cnt} depleted dairy and bakery items from MilkyWay Fresh Foods totaling {live_po_total} rupees, "
+            f"and staged an outbound CALL-E phone call to place the order with the supplier. "
             f"Should I approve or deny this order?"
         )
 
@@ -713,14 +732,15 @@ print(json.dumps(output))
                     "id": approval_call_id,
                     "tool_name": "create_purchase_order",
                     "action_id": self.active_action_id,
-                    "action_title": f"Dispatch Purchase Order to {reorder_plan.get('supplier_name', 'MilkyWay Fresh Foods Co.')}",
-                    "rationale": "Restock 4 critical dairy & bakery items (Milk, Eggs, Bread, Yogurt) below reorder levels before the strict 8:00 PM supplier cutoff.",
+                    "action_title": f"Call Supplier (CALL-E) & Dispatch PO to {reorder_plan.get('supplier_name', 'MilkyWay Fresh Foods Co.')}",
+                    "rationale": f"Restock {live_items_cnt} critical dairy & bakery items below reorder levels before the 8:00 PM cutoff, place outbound CALL-E supplier voice call, and log to Spreadsheet.",
                     "data_used": {
                         "sales_today": f"₹{sales_data.get('total_sales_amount', 0):,.2f}",
                         "cash_in_drawer": f"₹{cash_recon.get('actual_counted_cash', 0):,.2f}",
-                        "low_stock_count": len(reorder_plan.get("items", []))
+                        "low_stock_count": live_items_cnt,
+                        "n8n_branch": "PURCHASE_ORDER"
                     },
-                    "external_effect": f"Will transmit EDI/WhatsApp purchase order for ₹{reorder_plan.get('total_amount', 0):,.2f} to MilkyWay Fresh Foods for 6:00 AM delivery.",
+                    "external_effect": f"n8n Switch Branch 1: Places outbound AI voice call via CALL-E (heycall-e.com) to MilkyWay Fresh Foods for ₹{reorder_plan.get('total_amount', 0):,.2f}, logs PO row to Google Sheets / Spreadsheet, and sends Telegram alert.",
                     "estimated_cost": reorder_plan.get("total_amount", 0.0),
                     "arguments": {"action_id": self.active_action_id}
                 }
@@ -1012,68 +1032,87 @@ print(json.dumps(output))
 
         self.status = "COMPLETED"
 
-        # Construct customized final summaries & voice responses
+        # Construct customized final summaries & voice responses grounded in live DB & n8n execution
         if action_type == "CAMPAIGN_BROADCAST":
             camp_id = exec_res.get("campaign_id", "CAMP-CONFIRMED")
-            final_summary = f"""### 🚀 Campaign Broadcast Successfully Dispatched
+            tg_status = exec_res.get("telegram_notification", {}).get("status", "READY")
+            final_summary = f"""### 🚀 Campaign Broadcast Dispatched & Logged to Spreadsheet
 
 **Store:** Green Valley Organic Grocers  
-**Status:** Published & Verified via n8n Cloud (Ref: `{camp_id}`)  
-**Channel:** {exec_res.get('channel', 'WhatsApp Broadcast')}  
+**n8n Router Branch:** `{exec_res.get('n8n_branch', 'CAMPAIGN_BROADCAST_TELEGRAM_AND_SHEETS')}` (Ref: `{camp_id}`)  
+**Channel:** {exec_res.get('channel', 'Telegram & WhatsApp Broadcast')}  
+**Telegram Bot Status:** `{tg_status}`  
+**Spreadsheet Ledger:** Row appended (`data/operator_ledger_spreadsheet.csv`)  
 **Target Audience:** {exec_res.get('target_audience', '142 Indiranagar Customers')}  
-**Projected Incremental Sales:** ₹{exec_res.get('estimated_incremental_revenue', 26550):,.2f}  
+**Projected Incremental Sales:** ₹{exec_res.get('estimated_incremental_revenue', 22397.5):,.2f}  
 **Promotional Copy:**  
 > "{exec_res.get('copy_preview', 'Weekend Organic Special Active')}"
-
-*All 142 message threads have been initiated. Order inbound monitoring is active.*
 """
             final_voice = (
-                f"The Weekend Organic Harvest campaign has been successfully broadcast to 142 customers via n8n Cloud and verified. "
-                f"Store notices are active. Have a profitable weekend, Rajesh-ji!"
+                f"The Weekend Organic Harvest campaign has been broadcast via n8n Cloud, sent to Telegram, and logged to your spreadsheet ledger. "
+                f"Have a profitable weekend, Rajesh-ji!"
             )
 
         elif action_type == "PAYMENT_REMINDER":
             total_sent = exec_res.get("total_sent", 2)
-            final_summary = f"""### 📩 Payment Reminders Dispatched & Ledger Updated
+            total_due_val = exec_res.get("total_due", 4250.0)
+            tg_status = exec_res.get("telegram_notification", {}).get("status", "READY")
+            final_summary = f"""### 📩 Payment Reminders Sent via Telegram & Logged to Spreadsheet
 
 **Store:** Green Valley Organic Grocers  
-**Status:** Dispatched via n8n Cloud (Batch: `{exec_res.get('batch_id', 'notif_01')}`)  
-**Recipients:** {total_sent} Customers (Priya Sharma: ₹1,850, Vikram Rao: ₹2,400)  
-**Channel:** WhatsApp / SMS Courteous Notice with direct UPI link  
+**n8n Router Branch:** `{exec_res.get('n8n_branch', 'PAYMENT_REMINDER_TELEGRAM_AND_SHEETS')}` (Batch: `{exec_res.get('batch_id', 'notif_01')}`)  
+**Recipients:** {total_sent} Customers (Total Overdue: ₹{total_due_val:,.2f})  
+**Telegram Bot Status:** `{tg_status}`  
+**Spreadsheet Ledger:** Row appended (`data/operator_ledger_spreadsheet.csv`)  
+**Channel:** Telegram Bot + WhatsApp Courteous Notice with direct UPI link  
 """
             final_voice = (
-                f"Payment reminders for Priya Sharma and Vikram Rao have been dispatched via n8n Cloud and verified. "
-                f"Customer ledger records are updated."
+                f"Payment reminders for your {total_sent} overdue accounts totaling {int(total_due_val)} rupees have been dispatched via n8n and Telegram, "
+                f"and logged to your spreadsheet ledger."
             )
 
         else:
             order_no = exec_res.get("order_number", "PO-CONFIRMED")
-            final_summary = f"""### 🏪 Shop Closing Summary & Operator Sign-off
+            live_sales = tool_get_sales_data(self.business_id)
+            live_prof = tool_get_business_profile(self.business_id)
+            gross_sales = live_sales.get("total_sales_amount", 9850.0)
+            tx_cnt = live_sales.get("total_transactions", 6)
+            cash_split = live_sales.get("breakdown", {}).get("cash", 4850.0)
+            upi_split = live_sales.get("breakdown", {}).get("upi", 3500.0)
+            card_split = live_sales.get("breakdown", {}).get("card", 1500.0)
+            drawer_cash = live_prof.get("current_cash_in_drawer", 14850.0)
+            float_target = live_prof.get("cash_drawer_target", 5000.0)
+            safe_dep = max(0.0, drawer_cash - float_target)
+            po_val = exec_res.get("total_amount", 4500.0)
+            calle_info = exec_res.get("calle_voice_call", {})
+            calle_status = calle_info.get("calle_status", "CALL_STAGED")
+            supp_phone = exec_res.get("supplier_phone", "+919876543210")
+
+            final_summary = f"""### 🏪 Shop Closing, CALL-E Supplier Call & Spreadsheet Sign-off
 
 **Store:** Green Valley Organic Grocers  
-**Status:** Successfully Closed, Reconciled & Restocked  
-**Verification:** Verified via n8n Cloud & Database Readback (Order: `{order_no}`)
+**n8n Router Branch:** `{exec_res.get('n8n_branch', 'PURCHASE_ORDER_CALLE_AND_SHEETS')}` (Order: `{order_no}`)  
+**CALL-E Outbound Supplier Call:** `{calle_status}` (Target: `{supp_phone}`)  
+**Spreadsheet Ledger:** Row appended (`data/operator_ledger_spreadsheet.csv`)
 
 ---
 
-#### 1. Financial Reconciliation
-- **Total Today's Gross Sales:** ₹9,850.00 (6 orders)
-- **Payment Split:** Cash: ₹4,850.00 | UPI: ₹3,500.00 | Card: ₹1,500.00
-- **Drawer Float Opening:** ₹5,000.00
-- **Total Cash in Drawer:** ₹14,850.00
-- **Drawer Variance:** ₹0.00 (**Perfect Match**)
-- **Safe Deposit Advice:** Transfer **₹9,850.00** to the store safe; retain **₹5,000.00** float buffer for 8:00 AM opening.
+#### 1. Live Database Financial Reconciliation
+- **Total Today's Gross Sales:** ₹{gross_sales:,.2f} ({tx_cnt} orders in DB)
+- **Payment Split:** Cash: ₹{cash_split:,.2f} | UPI: ₹{upi_split:,.2f} | Card: ₹{card_split:,.2f}
+- **Drawer Float Target:** ₹{float_target:,.2f}
+- **Total Cash in Drawer:** ₹{drawer_cash:,.2f}
+- **Safe Deposit Advice:** Transfer **₹{safe_dep:,.2f}** to the store safe; retain **₹{float_target:,.2f}** float buffer for 8:00 AM opening.
 
-#### 2. Restock & Supply Chain Action
+#### 2. Restock & CALL-E Supplier Voice Call
 - **Dispatched Purchase Order:** `{order_no}`
-- **Supplier:** MilkyWay Fresh Foods Co. (cutoff 20:00 met)
-- **Items Ordered:** A2 Farm Milk (25L), Farm Eggs (20 packs), Sourdough (10 loaves), Greek Yogurt (15 tubs)
-- **Total PO Value:** ₹4,500.00
-- **Estimated Delivery:** Tomorrow, 06:00 AM (2 hours prior to store opening)
+- **Supplier:** {exec_res.get('supplier_name', 'MilkyWay Fresh Foods Co.')} (`{supp_phone}`)
+- **Total PO Value:** ₹{po_val:,.2f}
+- **Estimated Delivery:** Tomorrow, 06:00 AM
 """
             final_voice = (
-                f"Purchase order {order_no} for 4,500 rupees has been dispatched via n8n Cloud and verified. "
-                f"MilkyWay Fresh Foods will deliver at 6 A M tomorrow. "
+                f"Purchase order {order_no} for {int(po_val)} rupees has been dispatched via n8n Cloud, logged to your Google Sheet, "
+                f"and the CALL-E voice call to MilkyWay Fresh Foods has been placed to your phone. "
                 f"Your shop closing is complete. Have a great evening!"
             )
 

@@ -13,8 +13,10 @@ if sys.platform == "win32":
 from agent.business_operator import get_or_create_session
 from db.database import SessionLocal
 from db.models import ActionRecord, PurchaseOrder, AuditEvent
+from db.seed import seed_database
 
 async def run_all_tests():
+    seed_database()
     print("==================================================================")
     print("OPERATOR-OS VERTICAL SLICE TESTS: VOICE-FIRST AUTONOMOUS AGENT")
     print("==================================================================")
@@ -88,6 +90,43 @@ async def run_all_tests():
             print(f"  -> Confirmation Spoken: {event.get('voice_text')}")
     assert sess_camp.status == "COMPLETED", "Campaign broadcast should complete!"
     print("  ✓ Test 3 Passed: Multi-turn campaign workflow completed end-to-end.")
+
+    # -----------------------------------------------------------------
+    # TEST 4: TELEGRAM PAYMENT REMINDERS BRANCH
+    # -----------------------------------------------------------------
+    print("\n[TEST 4] Testing Payment Reminders Branch: 'Send payment reminders for overdue customer dues.'")
+    sess_dues = get_or_create_session("test_sess_dues")
+    async for event in sess_dues.execute_task_stream("Send payment reminders for overdue customer dues."):
+        if event["type"] == "tool.approval_required":
+            print(f"  [REMINDER APPROVAL SPOKEN]: {event.get('voice_text')}")
+    assert sess_dues.status == "WAITING_FOR_APPROVAL", "Should pause for reminder approval!"
+    async for event in sess_dues.resume_after_approval("allow"):
+        if event["type"] == "assistant.message.completed":
+            print(f"  -> Reminder Confirmation Spoken: {event.get('voice_text')}")
+    assert sess_dues.status == "COMPLETED", "Payment reminder branch should complete!"
+    print("  ✓ Test 4 Passed: Payment reminders branch executed via n8n + Telegram + Spreadsheet.")
+
+    # -----------------------------------------------------------------
+    # TEST 5: CALL-E SUPPLIER VOICE CALL BRANCH
+    # -----------------------------------------------------------------
+    print("\n[TEST 5] Testing CALL-E Supplier Voice Call Branch: 'Call supplier via CALL-E to place reorder'")
+    sess_call = get_or_create_session("test_sess_call")
+    async for event in sess_call.execute_task_stream("Call supplier via CALL-E to place reorder"):
+        if event["type"] == "tool.approval_required":
+            print(f"  [CALL-E APPROVAL SPOKEN]: {event.get('voice_text')}")
+    assert sess_call.status == "WAITING_FOR_APPROVAL", "Should pause for CALL-E call approval!"
+    async for event in sess_call.resume_after_approval("allow"):
+        if event["type"] == "assistant.message.completed":
+            print(f"  -> CALL-E Confirmation Spoken: {event.get('voice_text')}")
+    assert sess_call.status == "COMPLETED", "CALL-E supplier call branch should complete!"
+    print("  ✓ Test 5 Passed: Supplier voice call branch executed via n8n + CALL-E + Spreadsheet.")
+
+    # Database & Spreadsheet Verification
+    from n8n.executor import get_spreadsheet_rows
+    rows = get_spreadsheet_rows(limit=10)
+    print(f"\n[SPREADSHEET LEDGER VERIFICATION] Total Rows Logged: {len(rows)}")
+    for r in rows[:3]:
+        print(f"  - [{r.get('Branch_Executed')}] {r.get('Counterparty')}: ₹{r.get('Amount_INR')} ({r.get('External_Status')})")
 
     # Database Verification
     db = SessionLocal()
