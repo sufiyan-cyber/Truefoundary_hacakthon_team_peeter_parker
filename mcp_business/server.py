@@ -423,3 +423,36 @@ def tool_send_customer_messages(action_id: str) -> Dict[str, Any]:
 def tool_get_action_status(action_id: str) -> Dict[str, Any]:
     """Verify execution outcome and read back persistent state."""
     return N8nActionExecutor.verify(action_id)
+
+
+# ==============================================================================
+# Official MCP Server Registration (FastMCP — Stdio & Streamable HTTP for TrueForge)
+# Connect in TrueForge (http://localhost:8790):
+#   Command: python -m mcp_business.server   (Cwd: A:\polaris)
+#   Or HTTP: http://127.0.0.1:8000/mcp
+# ==============================================================================
+try:
+    from mcp.server.fastmcp import FastMCP
+    mcp_server = FastMCP("OperatorOS Business MCP")
+
+    mcp_server.tool(name="get_business_profile", description="Retrieve merchant profile, cash float rules, and live drawer balance from Supabase DB.")(tool_get_business_profile)
+    mcp_server.tool(name="get_sales_data", description="Retrieve live POS sales transactions, totals, and Cash/UPI/Card split from Supabase DB.")(tool_get_sales_data)
+    mcp_server.tool(name="get_inventory", description="Retrieve live product inventory and low-stock alerts below reorder level from Supabase DB.")(tool_get_inventory)
+    mcp_server.tool(name="get_customer_dues", description="Retrieve customers with overdue store credit balances from Supabase DB.")(tool_get_customer_dues)
+    mcp_server.tool(name="get_supplier_information", description="Retrieve supplier contacts, phone numbers, and order cutoff times from Supabase DB.")(tool_get_supplier_information)
+    mcp_server.tool(name="search_business_memory", description="Query Cognee semantic business memory for store operating policies and supplier rules.")(tool_search_business_memory)
+    mcp_server.tool(name="run_analysis_in_sandbox", description="Execute financial reconciliation, reorder math, or campaign ROI scripts in TrueForge/Daytona Sandbox.")(tool_run_analysis_in_sandbox)
+    mcp_server.tool(name="prepare_purchase_order", description="Stage a supplier purchase order in Supabase DB awaiting human approval.")(tool_prepare_purchase_order)
+    mcp_server.tool(name="create_purchase_order", description="Execute an approved purchase order via n8n Cloud, CALL-E supplier voice call, Google Sheets, and Telegram.")(tool_create_purchase_order)
+    mcp_server.tool(name="prepare_campaign", description="Stage a promotional customer campaign awaiting human approval.")(tool_prepare_campaign)
+    mcp_server.tool(name="broadcast_campaign", description="Broadcast an approved campaign via n8n Cloud, Telegram, and Google Sheets.")(tool_broadcast_campaign)
+    mcp_server.tool(name="prepare_customer_dues_reminder", description="Stage overdue customer credit payment reminders awaiting human approval.")(tool_prepare_customer_dues_reminder)
+    mcp_server.tool(name="send_customer_messages", description="Dispatch approved overdue payment reminders via n8n Cloud, Telegram Bot, and Google Sheets.")(tool_send_customer_messages)
+    mcp_server.tool(name="get_action_status", description="Verify action execution across Supabase DB, n8n Cloud, and Spreadsheet ledger.")(tool_get_action_status)
+except Exception as _mcp_err:
+    mcp_server = None
+
+if __name__ == "__main__":
+    if mcp_server:
+        mcp_server.run()
+
